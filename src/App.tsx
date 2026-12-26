@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AppHeader, type AppRole } from './components/AppHeader';
 import { cloneSampleData } from './planner/sampleData';
-import { applyManualOverride, runPlan } from './planner/scheduler';
+import { applyManualOverride, replanOnBreakdown, runPlan } from './planner/scheduler';
 import type { Baler, Buyer, Depot, Farm, PlanMode, PlanSummary } from './planner/types';
 import {
   loadWorkspace,
@@ -11,8 +11,9 @@ import {
 import { LandingView } from './views/LandingView';
 import { OfficerDashboardView } from './views/OfficerDashboardView';
 import { PlaceholderRoleView } from './views/PlaceholderRoleView';
+import { ReplanView } from './views/ReplanView';
 
-type Screen = 'landing' | AppRole;
+type Screen = 'landing' | AppRole | 'replan';
 
 const ROLE_SUBTITLES: Record<AppRole, string> = {
   officer: 'Nodal officer planner',
@@ -36,6 +37,7 @@ export function App() {
     'booking-order': null,
   });
   const [approved, setApproved] = useState(false);
+  const [selectedBrokenIds, setSelectedBrokenIds] = useState<string[]>(['B']);
   const [dataNotice, setDataNotice] = useState<string | null>(() =>
     import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
       ? null
@@ -70,6 +72,58 @@ export function App() {
   }, []);
 
   const currentPlan = planByMode[mode];
+
+  const replanPreview = useMemo(() => {
+    if (screen !== 'replan') return null;
+    const basePlan =
+      planByMode['our-plan'] ??
+      runPlan({
+        farms,
+        balers,
+        buyer,
+        depot,
+        mode: 'our-plan',
+        today,
+        tonnesPerAcre,
+      });
+    return replanOnBreakdown({
+      previousPlan: basePlan,
+      farms,
+      balers: balers.map((b) => ({ ...b, working: true })),
+      brokenBalerIds: selectedBrokenIds,
+      brokenOnDate: today,
+      buyer,
+      depot,
+      today,
+      tonnesPerAcre,
+    });
+  }, [screen, planByMode, farms, balers, selectedBrokenIds, buyer, depot, today, tonnesPerAcre]);
+
+  const handleToggleBrokenBaler = (balerId: string) => {
+    setSelectedBrokenIds((prev) =>
+      prev.includes(balerId) ? prev.filter((id) => id !== balerId) : [...prev, balerId],
+    );
+  };
+
+  const handleApplyReplan = () => {
+    if (!replanPreview) return;
+    const nextBalers = balers.map((b) => ({
+      ...b,
+      working: !selectedBrokenIds.includes(b.id),
+    }));
+    setBalers(nextBalers);
+    setMode('our-plan');
+    setPlanByMode((prev) => ({ ...prev, 'our-plan': replanPreview.newPlan }));
+    setOverrideWarnings({});
+    setApproved(false);
+    setScreen('officer');
+    void savePlanToSupabase({
+      mode: 'our-plan',
+      jobs: replanPreview.newPlan.jobs,
+      balers: nextBalers,
+      approved: false,
+    });
+  };
 
   const handleRunPlan = (targetMode: PlanMode = mode) => {
     const computed = runPlan({
@@ -160,11 +214,15 @@ export function App() {
     );
   }
 
+  const activeHeaderRole: AppRole = screen === 'replan' ? 'officer' : screen;
+
   return (
     <div className="flex min-h-screen flex-col bg-surface text-on-surface">
       <AppHeader
-        role={screen}
-        subtitle={ROLE_SUBTITLES[screen]}
+        role={activeHeaderRole}
+        subtitle={
+          screen === 'replan' ? 'Replan result' : ROLE_SUBTITLES[activeHeaderRole]
+        }
         onSelectRole={(role) => setScreen(role)}
         onGoHome={() => setScreen('landing')}
       />
@@ -183,10 +241,25 @@ export function App() {
           onChangeMode={handleChangeMode}
           onRunPlan={() => handleRunPlan(mode)}
           onApprove={handleApprove}
-          onOpenBreakBaler={() => setDataNotice('Baler breakdown & replan screen arrives in Milestone 4.')}
+          onOpenBreakBaler={() => {
+            const existingBroken = balers.filter((b) => !b.working).map((b) => b.id);
+            setSelectedBrokenIds(existingBroken.length > 0 ? existingBroken : ['B']);
+            setScreen('replan');
+          }}
           onOpenBookForFarmer={() => setScreen('farmer')}
           onOverrideFarm={handleOverrideFarm}
           onResetSampleData={handleResetSample}
+        />
+      )}
+      {screen === 'replan' && (
+        <ReplanView
+          balers={balers}
+          selectedBrokenIds={selectedBrokenIds}
+          brokenOnDate={today}
+          replan={replanPreview}
+          onToggleBrokenBaler={handleToggleBrokenBaler}
+          onApplyPlan={handleApplyReplan}
+          onBack={() => setScreen('officer')}
         />
       )}
       {screen === 'farmer' && (

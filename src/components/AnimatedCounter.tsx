@@ -31,10 +31,11 @@ export function AnimatedCounter({
     }
 
     let raf = 0;
-    const t0 = performance.now();
+    let t0: number | null = null;
 
     const tick = (now: number) => {
-      const progress = Math.min(1, (now - t0) / durationMs);
+      if (t0 === null) t0 = now;
+      const progress = Math.max(0, Math.min(1, (now - t0) / durationMs));
       const eased = 1 - Math.pow(1 - progress, 3);
       setDisplay(start + (end - start) * eased);
       if (progress < 1) {
