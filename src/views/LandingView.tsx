@@ -17,15 +17,15 @@ export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
     <div className="flex min-h-screen flex-col bg-surface">
       <section
         aria-label="KhetSaaf overview"
-        className="relative flex min-h-[88svh] w-full flex-col justify-between overflow-hidden bg-primary"
+        className="relative flex min-h-[88svh] w-full flex-col justify-between overflow-hidden bg-primary lg:min-h-[max(96svh,880px)]"
       >
         <img
           src={heroPaddy}
           alt="Early-morning harvested paddy field with a tractor carrying straw bales"
-          className="animate-hero-zoom absolute inset-0 h-full w-full object-cover object-center"
+          className="animate-hero-zoom absolute inset-0 h-full w-full object-cover object-[50%_36%] origin-[50%_36%]"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-primary via-primary/80 to-primary/25"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(to_top,rgba(18,53,31,0.96)_0%,rgba(18,53,31,0.78)_48%,rgba(18,53,31,0.28)_76%,rgba(18,53,31,0)_100%)]"
           aria-hidden="true"
         />
 
