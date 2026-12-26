@@ -15,6 +15,12 @@ describe('Milestone 1 — Landing & Role switcher', () => {
     expect(screen.getByText('Book')).toBeInTheDocument();
     expect(screen.getByText('Plan')).toBeInTheDocument();
     expect(screen.getByText('Collect')).toBeInTheDocument();
+
+    const heroImg = screen.getByRole('img', { name: /harvested paddy field/i });
+    expect(heroImg).toHaveClass('animate-hero-zoom');
+    const buttonGroup = screen.getByRole('button', { name: 'Open planner' }).parentElement;
+    expect(buttonGroup).toHaveClass('animate-fade-up');
+    expect(buttonGroup).not.toHaveClass('animate-fade-up-delay');
   });
 
   it('switches roles without login and displays Sample data badge on app screens', () => {

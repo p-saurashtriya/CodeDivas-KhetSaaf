@@ -49,7 +49,7 @@ export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
             </p>
           </div>
 
-          <div className="animate-fade-up-delay flex flex-col gap-3 sm:max-w-lg sm:flex-row">
+          <div className="animate-fade-up flex flex-col gap-3 sm:max-w-lg sm:flex-row">
             <button
               type="button"
               onClick={onOpenPlanner}
