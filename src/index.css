@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-size: 16px;
+    background-color: #f6f4ec;
+    color: #1b1c17;
+  }
+
+  body {
+    font-family: 'PT Sans', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-size: 15px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Alegreya', Georgia, serif;
+  }
+
+  button,
+  a,
+  select,
+  input {
+    font-size: max(14px, 1em);
+  }
+}
+
+.btn-press {
+  transition: transform 140ms ease-out, background-color 140ms ease-out, border-color 140ms ease-out, opacity 140ms ease-out;
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

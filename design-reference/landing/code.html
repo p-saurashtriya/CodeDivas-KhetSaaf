@@ -1,0 +1,164 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KhetSaaf — Clear every field before sowing day</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#12351F',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D3E9A0',
+        'on-primary-container': '#12351F',
+        'secondary': '#3C4C14',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D3E9A0',
+        'on-secondary-container': '#12351F',
+        'surface': '#F6F4EC',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F0EEE6',
+        'surface-container': '#EAE8E0',
+        'surface-container-high': '#E4E3DB',
+        'on-surface': '#1B1C17',
+        'on-surface-variant': '#424842',
+        'outline': '#727972',
+        'outline-variant': '#C2C8C0',
+        'warning': '#9A3412',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'success': '#12351F',
+        'on-success': '#FFFFFF',
+        'success-container': '#D3E9A0',
+        'on-success-container': '#12351F',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Alegreya"', 'sans-serif'],
+        'headline': ['"Alegreya"', 'sans-serif'],
+        'title': ['"PT Sans"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased overflow-x-hidden">
+  <div class="w-full max-w-md mx-auto min-h-[884px] bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Full-Screen Hero -->
+    <section aria-label="KhetSaaf overview" class="relative min-h-[884px] flex flex-col justify-between overflow-hidden bg-primary" data-stitch-vh="min-h-[884px]===min-h-screen">
+      <img src="images/image_1.png" alt="Hazy early-morning paddy field in Punjab with a tractor and straw bales" class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-0 bg-gradient-to-t from-primary via-primary/80 to-primary/25" aria-hidden="true"></div>
+
+      <!-- Top Brand & Chip -->
+      <header class="relative z-10 px-md pt-lg flex items-center justify-between gap-sm">
+        <div class="inline-flex items-center gap-sm px-sm py-xs rounded-md bg-primary/85 text-on-primary">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">agriculture</span>
+          <span class="font-headline text-headline-sm" data-design-text-token="headline-sm">KhetSaaf</span>
+        </div>
+        <span class="inline-flex items-center px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm whitespace-nowrap">
+          <span data-design-text-token="label-sm">HLT-WM-10 · Sustainability</span>
+        </span>
+      </header>
+
+      <!-- Bottom Hero Copy & Actions -->
+      <div class="relative z-10 px-md pb-xl pt-2xl flex flex-col gap-md">
+        <h1 class="font-headline text-display-lg-mobile text-on-primary text-balance" data-design-text-token="display-lg-mobile">
+          Clear every field before sowing day
+        </h1>
+        <p class="font-body text-body-lg text-on-primary text-pretty" data-design-text-token="body-lg">
+          One plan for balers, trucks and buyers, so straw gets collected instead of burnt.
+        </p>
+
+        <div class="flex flex-col gap-sm pt-xs">
+          <a href="../officer-dashboard/OfficerDashboard.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-sm min-h-12 px-lg py-sm rounded-md bg-secondary-container text-on-secondary-container font-label text-label-lg text-center">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Open planner</span>
+          </a>
+          <a href="../farmer-booking/FarmerBooking.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-sm min-h-12 px-lg py-sm rounded-md bg-primary text-on-primary border border-on-primary font-label text-label-lg text-center">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">event_available</span>
+            <span data-design-text-token="label-lg">Book pickup</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Short Steps Below Hero -->
+    <main class="px-md py-lg bg-surface">
+      <section aria-label="How it works" class="grid grid-cols-3 gap-sm items-stretch">
+        <div class="h-full bg-surface-container-lowest border border-outline-variant rounded-lg p-sm flex flex-col items-center justify-center gap-xs text-center">
+          <span class="material-symbols-outlined text-xl text-primary" aria-hidden="true">edit_calendar</span>
+          <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Book</span>
+        </div>
+        <div class="h-full bg-surface-container-lowest border border-outline-variant rounded-lg p-sm flex flex-col items-center justify-center gap-xs text-center">
+          <span class="material-symbols-outlined text-xl text-primary" aria-hidden="true">route</span>
+          <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Plan</span>
+        </div>
+        <div class="h-full bg-surface-container-lowest border border-outline-variant rounded-lg p-sm flex flex-col items-center justify-center gap-xs text-center">
+          <span class="material-symbols-outlined text-xl text-primary" aria-hidden="true">local_shipping</span>
+          <span class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Collect</span>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+
+</body></html>

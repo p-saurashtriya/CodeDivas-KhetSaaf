@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Operator Jobs — KhetSaaf</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#12351F',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D3E9A0',
+        'on-primary-container': '#12351F',
+        'secondary': '#3C4C14',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D3E9A0',
+        'on-secondary-container': '#12351F',
+        'surface': '#F6F4EC',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F0EEE6',
+        'surface-container': '#EAE8E0',
+        'surface-container-high': '#E4E3DB',
+        'on-surface': '#1B1C17',
+        'on-surface-variant': '#424842',
+        'outline': '#727972',
+        'outline-variant': '#C2C8C0',
+        'warning': '#9A3412',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'success': '#12351F',
+        'on-success': '#FFFFFF',
+        'success-container': '#D3E9A0',
+        'on-success-container': '#12351F',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Alegreya"', 'sans-serif'],
+        'headline': ['"Alegreya"', 'sans-serif'],
+        'title': ['"PT Sans"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased overflow-x-hidden">
+  <div class="w-full max-w-md mx-auto min-h-[884px] bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- App Header & Role Switcher -->
+    <header class="px-md pt-md pb-sm flex flex-col gap-sm border-b border-outline-variant bg-surface">
+      <div class="flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm">
+          <span class="w-9 h-9 rounded-md bg-primary text-on-primary inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">agriculture</span>
+          </span>
+          <div>
+            <h1 class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">KhetSaaf</h1>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Baler #1 · Today, 4 Nov</p>
+          </div>
+        </div>
+        <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">
+          <span class="material-symbols-outlined text-sm" aria-hidden="true">precision_manufacturing</span>
+          <span data-design-text-token="label-sm">3 jobs today</span>
+        </span>
+      </div>
+
+      <!-- Role Switcher -->
+      <nav aria-label="Role switcher" class="grid grid-cols-4 gap-xs p-xs rounded-md bg-surface-container border border-outline-variant">
+        <a href="../officer-dashboard/OfficerDashboard.html" class="min-h-12 px-xs rounded-sm bg-transparent text-on-surface-variant font-label text-label-sm inline-flex items-center justify-center text-center hover:text-on-surface">
+          <span data-design-text-token="label-sm">Officer</span>
+        </a>
+        <a href="../farmer-booking/FarmerBooking.html" class="min-h-12 px-xs rounded-sm bg-transparent text-on-surface-variant font-label text-label-sm inline-flex items-center justify-center text-center hover:text-on-surface">
+          <span data-design-text-token="label-sm">Farmer</span>
+        </a>
+        <a href="../operator-jobs/OperatorJobs.html" aria-current="page" class="min-h-12 px-xs rounded-sm bg-primary text-on-primary font-label text-label-sm inline-flex items-center justify-center text-center">
+          <span data-design-text-token="label-sm">Operator</span>
+        </a>
+        <a href="../buyer-receiving/BuyerReceiving.html" class="min-h-12 px-xs rounded-sm bg-transparent text-on-surface-variant font-label text-label-sm inline-flex items-center justify-center text-center hover:text-on-surface">
+          <span data-design-text-token="label-sm">Buyer</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-md py-md flex flex-col gap-md">
+      <div class="flex items-center justify-between gap-sm">
+        <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Today&#39;s jobs</h2>
+        <span class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">38 tonnes total</span>
+      </div>
+
+      <!-- Job 1: Current job (active Start button) -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md flex flex-col gap-md">
+        <header class="flex items-start justify-between gap-sm">
+          <div>
+            <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Harpreet Singh</h3>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Kishanpura · North Canal Rd</p>
+          </div>
+          <span id="job1-badge" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-sm">Current job</span>
+          </span>
+        </header>
+        <div class="flex items-center justify-between gap-sm pt-xs border-t border-surface-container">
+          <span class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">8 acres · Est. 16 t</span>
+          <span class="font-label text-label-md text-primary tabular-nums" data-design-text-token="label-md">08:30 AM</span>
+        </div>
+        <footer class="grid grid-cols-2 gap-sm">
+          <button type="button" onclick="setJobState(&#39;job1&#39;, &#39;started&#39;)" class="inline-flex items-center justify-center gap-xs min-h-12 px-md py-sm rounded-md bg-primary text-on-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Start</span>
+          </button>
+          <button type="button" onclick="setJobState(&#39;job1&#39;, &#39;done&#39;)" class="inline-flex items-center justify-center gap-xs min-h-12 px-md py-sm rounded-md bg-surface-container-low text-on-surface border border-outline-variant font-label text-label-lg">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-lg">Done</span>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Job 2: Up next (Start disabled) -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md flex flex-col gap-md">
+        <header class="flex items-start justify-between gap-sm">
+          <div>
+            <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Gurmeet Kaur</h3>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Kotli · Near Tube Well #4</p>
+          </div>
+          <span id="job2-badge" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-sm">Up next</span>
+          </span>
+        </header>
+        <div class="flex items-center justify-between gap-sm pt-xs border-t border-surface-container">
+          <span class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">6 acres · Est. 12 t</span>
+          <span class="font-label text-label-md text-primary tabular-nums" data-design-text-token="label-md">11:30 AM</span>
+        </div>
+        <footer class="grid grid-cols-2 gap-sm">
+          <button type="button" disabled class="inline-flex items-center justify-center gap-xs min-h-12 px-md py-sm rounded-md bg-surface-container-high text-on-surface-variant font-label text-label-lg cursor-not-allowed">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Start</span>
+          </button>
+          <button type="button" disabled class="inline-flex items-center justify-center gap-xs min-h-12 px-md py-sm rounded-md bg-surface-container-high text-on-surface-variant font-label text-label-lg cursor-not-allowed">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-lg">Done</span>
+          </button>
+        </footer>
+      </article>
+
+      <!-- Job 3: Up next (Start disabled) -->
+      <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-md flex flex-col gap-md">
+        <header class="flex items-start justify-between gap-sm">
+          <div>
+            <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Manjit Sandhu</h3>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Kishanpura · East Bund Rd</p>
+          </div>
+          <span id="job3-badge" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm whitespace-nowrap">
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-sm">Up next</span>
+          </span>
+        </header>
+        <div class="flex items-center justify-between gap-sm pt-xs border-t border-surface-container">
+          <span class="font-body text-body-md text-on-surface tabular-nums" data-design-text-token="body-md">5 acres · Est. 10 t</span>
+          <span class="font-label text-label-md text-primary tabular-nums" data-design-text-token="label-md">02:00 PM</span>
+        </div>
+        <footer class="grid grid-cols-2 gap-sm">
+          <button type="button" disabled class="inline-flex items-center justify-center gap-xs min-h-12 px-md py-sm rounded-md bg-surface-container-high text-on-surface-variant font-label text-label-lg cursor-not-allowed">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Start</span>
+          </button>
+          <button type="button" disabled class="inline-flex items-center justify-center gap-xs min-h-12 px-md py-sm rounded-md bg-surface-container-high text-on-surface-variant font-label text-label-lg cursor-not-allowed">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-lg">Done</span>
+          </button>
+        </footer>
+      </article>
+
+    </main>
+
+  </div>
+
+  <script>
+    function setJobState(id, state) {
+      const badge = document.getElementById(id + '-badge');
+      if (state === 'started') {
+        badge.className = 'inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm whitespace-nowrap';
+        badge.innerHTML = '<span class="material-symbols-outlined text-sm" aria-hidden="true">play_circle</span><span data-design-text-token="label-sm">In progress</span>';
+      } else {
+        badge.className = 'inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap';
+        badge.innerHTML = '<span class="material-symbols-outlined text-sm" aria-hidden="true">check_circle</span><span data-design-text-token="label-sm">Completed</span>';
+      }
+    }
+  </script>
+
+
+</body></html>

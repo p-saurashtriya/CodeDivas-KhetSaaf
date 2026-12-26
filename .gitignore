@@ -1,0 +1,17 @@
+# Dependencies
+node_modules
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build output
+dist
+dist-ssr
+
+# Logs
+*.log
+
+# Local design export archive
+stitch_khetsaaf_residue_planner.zip
