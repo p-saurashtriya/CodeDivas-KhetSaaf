@@ -8,12 +8,13 @@ import {
   resetSampleDataInSupabase,
   savePlanToSupabase,
 } from './services/khetsaafRepo';
+import { ComparisonView } from './views/ComparisonView';
 import { LandingView } from './views/LandingView';
 import { OfficerDashboardView } from './views/OfficerDashboardView';
 import { PlaceholderRoleView } from './views/PlaceholderRoleView';
 import { ReplanView } from './views/ReplanView';
 
-type Screen = 'landing' | AppRole | 'replan';
+type Screen = 'landing' | AppRole | 'replan' | 'compare';
 
 const ROLE_SUBTITLES: Record<AppRole, string> = {
   officer: 'Nodal officer planner',
@@ -98,6 +99,41 @@ export function App() {
       tonnesPerAcre,
     });
   }, [screen, planByMode, farms, balers, selectedBrokenIds, buyer, depot, today, tonnesPerAcre]);
+
+  const comparisonPlans = useMemo(() => {
+    if (screen !== 'compare') return null;
+    return {
+      bookingPlan: runPlan({
+        farms,
+        balers,
+        buyer,
+        depot,
+        mode: 'booking-order',
+        today,
+        tonnesPerAcre,
+      }),
+      ourPlan: runPlan({
+        farms,
+        balers,
+        buyer,
+        depot,
+        mode: 'our-plan',
+        today,
+        tonnesPerAcre,
+      }),
+    };
+  }, [screen, farms, balers, buyer, depot, today, tonnesPerAcre]);
+
+  const handleUseOurPlanFromCompare = () => {
+    if (!comparisonPlans) return;
+    setMode('our-plan');
+    setPlanByMode({
+      'booking-order': comparisonPlans.bookingPlan,
+      'our-plan': comparisonPlans.ourPlan,
+    });
+    setOverrideWarnings({});
+    setScreen('officer');
+  };
 
   const handleToggleBrokenBaler = (balerId: string) => {
     setSelectedBrokenIds((prev) =>
@@ -214,14 +250,19 @@ export function App() {
     );
   }
 
-  const activeHeaderRole: AppRole = screen === 'replan' ? 'officer' : screen;
+  const activeHeaderRole: AppRole =
+    screen === 'replan' || screen === 'compare' ? 'officer' : screen;
 
   return (
     <div className="flex min-h-screen flex-col bg-surface text-on-surface">
       <AppHeader
         role={activeHeaderRole}
         subtitle={
-          screen === 'replan' ? 'Replan result' : ROLE_SUBTITLES[activeHeaderRole]
+          screen === 'replan'
+            ? 'Replan result'
+            : screen === 'compare'
+              ? 'Plan comparison'
+              : ROLE_SUBTITLES[activeHeaderRole]
         }
         onSelectRole={(role) => setScreen(role)}
         onGoHome={() => setScreen('landing')}
@@ -247,8 +288,18 @@ export function App() {
             setScreen('replan');
           }}
           onOpenBookForFarmer={() => setScreen('farmer')}
+          onOpenComparison={() => setScreen('compare')}
           onOverrideFarm={handleOverrideFarm}
           onResetSampleData={handleResetSample}
+        />
+      )}
+      {screen === 'compare' && comparisonPlans && (
+        <ComparisonView
+          farms={farms}
+          bookingPlan={comparisonPlans.bookingPlan}
+          ourPlan={comparisonPlans.ourPlan}
+          onUseOurPlan={handleUseOurPlanFromCompare}
+          onBack={() => setScreen('officer')}
         />
       )}
       {screen === 'replan' && (
