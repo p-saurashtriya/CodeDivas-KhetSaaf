@@ -4,11 +4,13 @@ import { cloneSampleData } from './planner/sampleData';
 import { applyManualOverride, replanOnBreakdown, runPlan } from './planner/scheduler';
 import type { Baler, Buyer, Depot, Farm, PlanMode, PlanSummary } from './planner/types';
 import {
+  addFarmToSupabase,
   loadWorkspace,
   resetSampleDataInSupabase,
   savePlanToSupabase,
 } from './services/khetsaafRepo';
 import { ComparisonView } from './views/ComparisonView';
+import { FarmerBookingView, type NewBookingInput } from './views/FarmerBookingView';
 import { LandingView } from './views/LandingView';
 import { OfficerDashboardView } from './views/OfficerDashboardView';
 import { PlaceholderRoleView } from './views/PlaceholderRoleView';
@@ -39,6 +41,7 @@ export function App() {
   });
   const [approved, setApproved] = useState(false);
   const [selectedBrokenIds, setSelectedBrokenIds] = useState<string[]>(['B']);
+  const [officerBookingMode, setOfficerBookingMode] = useState(false);
   const [dataNotice, setDataNotice] = useState<string | null>(() =>
     import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
       ? null
@@ -227,6 +230,57 @@ export function App() {
     setApproved(false);
   };
 
+  const handleBookFarm = (input: NewBookingInput) => {
+    const nextOrder =
+      farms.reduce((max, f) => Math.max(max, f.bookedOrder), 0) + 1;
+    const newFarm: Farm = {
+      id: `farm-${Date.now()}-${nextOrder}`,
+      name: input.name,
+      village: input.village,
+      x: input.x,
+      y: input.y,
+      acres: input.acres,
+      harvestDate: input.harvestDate,
+      deadline: input.deadline,
+      bookedOrder: nextOrder,
+      status: 'Booked',
+    };
+    const nextFarms = [...farms, newFarm];
+    setFarms(nextFarms);
+
+    const recomputedOur = runPlan({
+      farms: nextFarms,
+      balers,
+      buyer,
+      depot,
+      mode: 'our-plan',
+      today,
+      tonnesPerAcre,
+    });
+    const recomputedBooking = runPlan({
+      farms: nextFarms,
+      balers,
+      buyer,
+      depot,
+      mode: 'booking-order',
+      today,
+      tonnesPerAcre,
+    });
+    setPlanByMode({ 'our-plan': recomputedOur, 'booking-order': recomputedBooking });
+    setApproved(false);
+
+    void addFarmToSupabase(newFarm);
+    void savePlanToSupabase({
+      mode: 'our-plan',
+      jobs: recomputedOur.jobs,
+      balers,
+      approved: false,
+    });
+
+    const assignedJob = recomputedOur.jobs.find((j) => j.farmId === newFarm.id) ?? null;
+    return { farm: newFarm, job: assignedJob };
+  };
+
   const handleResetSample = () => {
     const fresh = cloneSampleData();
     setFarms(fresh.farms);
@@ -264,8 +318,14 @@ export function App() {
               ? 'Plan comparison'
               : ROLE_SUBTITLES[activeHeaderRole]
         }
-        onSelectRole={(role) => setScreen(role)}
-        onGoHome={() => setScreen('landing')}
+        onSelectRole={(role) => {
+          setOfficerBookingMode(false);
+          setScreen(role);
+        }}
+        onGoHome={() => {
+          setOfficerBookingMode(false);
+          setScreen('landing');
+        }}
       />
 
       {screen === 'officer' && (
@@ -287,7 +347,10 @@ export function App() {
             setSelectedBrokenIds(existingBroken.length > 0 ? existingBroken : ['B']);
             setScreen('replan');
           }}
-          onOpenBookForFarmer={() => setScreen('farmer')}
+          onOpenBookForFarmer={() => {
+            setOfficerBookingMode(true);
+            setScreen('farmer');
+          }}
           onOpenComparison={() => setScreen('compare')}
           onOverrideFarm={handleOverrideFarm}
           onResetSampleData={handleResetSample}
@@ -314,11 +377,16 @@ export function App() {
         />
       )}
       {screen === 'farmer' && (
-        <PlaceholderRoleView
-          title="Farmer booking"
-          milestone="Coming in Milestone 6"
-          description="Enter harvest and sowing dates to see your pickup date, status and sample cost breakdown."
-          onReturnToOfficer={() => setScreen('officer')}
+        <FarmerBookingView
+          today={today}
+          tonnesPerAcre={tonnesPerAcre}
+          buyer={buyer}
+          openedByOfficer={officerBookingMode}
+          onBookFarm={handleBookFarm}
+          onBackToOfficer={() => {
+            setOfficerBookingMode(false);
+            setScreen('officer');
+          }}
         />
       )}
       {screen === 'operator' && (

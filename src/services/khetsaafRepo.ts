@@ -233,3 +233,38 @@ export async function resetSampleDataInSupabase(): Promise<{ ok: boolean; error?
     stateRes.error;
   return err ? { ok: false, error: err.message } : { ok: true };
 }
+
+export async function addFarmToSupabase(farm: Farm): Promise<{ ok: boolean; error?: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, error: 'Supabase not configured in .env.' };
+  }
+  const { error } = await supabase.from('farms').upsert({
+    id: farm.id,
+    name: farm.name,
+    village: farm.village,
+    x: farm.x,
+    y: farm.y,
+    acres: farm.acres,
+    harvest_date: farm.harvestDate,
+    deadline: farm.deadline,
+    booked_order: farm.bookedOrder,
+    status: farm.status,
+  });
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
+
+export async function updateBuyerInSupabase(buyer: Buyer): Promise<{ ok: boolean; error?: string }> {
+  if (!isSupabaseConfigured || !supabase) {
+    return { ok: false, error: 'Supabase not configured in .env.' };
+  }
+  const { error } = await supabase.from('buyers').upsert({
+    id: buyer.id,
+    name: buyer.name,
+    x: buyer.x,
+    y: buyer.y,
+    daily_capacity_t: buyer.dailyCapacityT,
+    price_per_t: buyer.pricePerT,
+    updated_at: new Date().toISOString(),
+  });
+  return error ? { ok: false, error: error.message } : { ok: true };
+}
