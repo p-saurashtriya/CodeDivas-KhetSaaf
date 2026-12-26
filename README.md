@@ -34,5 +34,4 @@ Download `index.html` and open it in a browser.
 - Scheduling software cannot by itself solve machine shortages or low straw prices
 
 ## Image credit & licence
-- **Landing hero (`src/assets/hero-paddy.png`, from `design-reference/landing/images/image_1.png`):** Exported from Google Stitch. Its embedded C2PA Content Credentials manifest (`caBX` chunk) is signed by **Google LLC — Google Media Processing Services** (`Google C2PA Core Generator Library`) and records: `"Created by Google Generative AI."` (`http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia`). No watermark or stock-photo agency metadata is present.
-- **Licence note:** Because this image is AI-generated rather than a CC0/CC BY stock photograph, review Google's Generative AI / Stitch terms before redistributing outside the hackathon demo (or replace it with your own photograph).
+- **Landing hero (`public/hero.jpg`):** Hero photo by **Mazhar Arslanoglu**, https://www.pexels.com/photo/tractor-baling-hay-in-open-field-38389251/ (Pexels licence). Compressed from the original 4080 × 3060 JPEG to 1920 × 1440 (473 KB).

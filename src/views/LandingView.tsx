@@ -1,5 +1,16 @@
-import { CalendarPlus, LayoutDashboard, Route, Tractor, Truck } from 'lucide-react';
-import heroPaddy from '../assets/hero-paddy.png';
+import {
+  CalendarPlus,
+  CheckCircle2,
+  Database,
+  LayoutDashboard,
+  Route,
+  Tractor,
+  Truck,
+  XCircle,
+} from 'lucide-react';
+import { useMemo } from 'react';
+import { cloneSampleData } from '../planner/sampleData';
+import { runPlan } from '../planner/scheduler';
 
 interface LandingViewProps {
   onOpenPlanner: () => void;
@@ -7,82 +18,202 @@ interface LandingViewProps {
 }
 
 const STEPS = [
-  { icon: CalendarPlus, title: 'Book' },
-  { icon: Route, title: 'Plan' },
-  { icon: Truck, title: 'Collect' },
+  {
+    number: '01',
+    icon: CalendarPlus,
+    title: 'Book',
+    line: 'Share field size, harvest date and wheat sowing deadline.',
+  },
+  {
+    number: '02',
+    icon: Route,
+    title: 'Plan',
+    line: 'Earliest sowing deadlines go first across working balers, trucks and buyer space.',
+  },
+  {
+    number: '03',
+    icon: Truck,
+    title: 'Collect',
+    line: 'Bales move in 10 t truck loads to the buyer, or to the village depot if full.',
+  },
 ];
 
 export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
+  const sampleComparison = useMemo(() => {
+    const data = cloneSampleData();
+    const bookingPlan = runPlan({ ...data, mode: 'booking-order' });
+    const ourPlan = runPlan({ ...data, mode: 'our-plan' });
+    return {
+      bookingMissed: bookingPlan.missedCount,
+      ourMissed: ourPlan.missedCount,
+    };
+  }, []);
+
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-surface text-on-surface">
+      {/* Full-screen Hero (100svh) */}
       <section
         aria-label="KhetSaaf overview"
-        className="relative flex min-h-[88svh] w-full flex-col justify-between overflow-hidden bg-primary lg:min-h-[max(96svh,880px)]"
+        className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-primary"
       >
         <img
-          src={heroPaddy}
-          alt="Early-morning harvested paddy field with a tractor carrying straw bales"
-          className="animate-hero-zoom absolute inset-0 h-full w-full object-cover object-[50%_36%] origin-[50%_36%]"
-        />
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(to_top,rgba(18,53,31,0.96)_0%,rgba(18,53,31,0.78)_48%,rgba(18,53,31,0.28)_76%,rgba(18,53,31,0)_100%)]"
-          aria-hidden="true"
+          src="/hero.jpg"
+          alt="Tractor baling straw in an open golden field"
+          className="animate-hero-zoom absolute inset-0 h-full w-full origin-[84%_42%] object-cover object-[88%_42%] md:origin-[76%_42%] md:object-[50%_42%]"
         />
 
-        <header className="relative z-10 mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 pt-5 sm:px-6">
-          <div className="inline-flex min-h-[48px] items-center gap-2 rounded-control bg-primary/85 px-3 text-on-primary">
-            <Tractor className="h-5 w-5" aria-hidden="true" />
-            <span className="font-headline text-xl font-bold">KhetSaaf</span>
+        {/* Soft deep-green gradient only behind the text: bottom on phone, left on desktop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[64%] bg-[linear-gradient(to_top,rgba(18,53,31,0.96)_0%,rgba(18,53,31,0.86)_48%,rgba(18,53,31,0.36)_76%,rgba(18,53,31,0)_100%)] md:inset-y-0 md:left-0 md:right-auto md:h-full md:w-[68%] md:bg-[linear-gradient(to_right,rgba(18,53,31,0.94)_0%,rgba(18,53,31,0.82)_44%,rgba(18,53,31,0.32)_76%,rgba(18,53,31,0)_100%)]"
+        />
+
+        {/* Slim header */}
+        <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 pt-4 pb-2 sm:px-6 md:px-10 md:pt-6">
+          <div className="inline-flex min-h-[44px] items-center gap-2 rounded-control bg-primary/80 px-3 text-on-primary">
+            <Tractor className="h-5 w-5 text-lime" aria-hidden="true" />
+            <span className="font-headline text-xl font-bold tracking-tight">KhetSaaf</span>
           </div>
-          <span className="inline-flex items-center rounded-full bg-lime px-3 py-1.5 text-sm font-bold text-primary whitespace-nowrap">
-            HLT-WM-10 · Sustainability
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1.5 text-sm font-bold text-primary whitespace-nowrap"
+            data-testid="landing-sample-badge"
+          >
+            <Database className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Sample data</span>
           </span>
         </header>
 
-        <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 pt-16 pb-10 sm:px-6 sm:pb-14">
-          <div className="animate-fade-up flex max-w-2xl flex-col gap-4">
-            <h1 className="font-headline text-[34px] font-bold leading-[1.08] tracking-tight text-on-primary sm:text-5xl">
-              Clear every field before sowing day
-            </h1>
-            <p className="text-base leading-relaxed text-on-primary/95 sm:text-lg">
-              One plan for balers, trucks and buyers, so straw gets collected instead of burnt.
-            </p>
-          </div>
+        {/* Hero copy, actions, and calculated comparison card */}
+        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-end px-4 pt-20 pb-8 sm:px-6 md:justify-center md:px-10 md:py-12">
+          <div className="flex max-w-xl flex-col gap-5">
+            <span className="animate-fade-up inline-flex w-fit items-center rounded-full border border-lime/40 bg-primary/70 px-3.5 py-1.5 text-sm font-bold text-lime whitespace-nowrap">
+              HLT-WM-10 · Sustainability
+            </span>
 
-          <div className="animate-fade-up flex flex-col gap-3 sm:max-w-lg sm:flex-row">
-            <button
-              type="button"
-              onClick={onOpenPlanner}
-              className="btn-press inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-control bg-lime px-6 py-3 text-base font-bold text-on-lime hover:bg-lime/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
+            <div className="animate-fade-up flex flex-col gap-3">
+              <h1 className="font-headline text-[38px] font-bold leading-[1.06] tracking-tight text-on-primary sm:text-5xl lg:text-[60px]">
+                Clear every field{' '}
+                <span className="text-lime">before sowing day</span>
+              </h1>
+              <p className="max-w-lg text-base leading-relaxed text-on-primary/95 sm:text-lg">
+                One plan for balers, trucks and buyers, so straw gets collected instead of burnt.
+              </p>
+            </div>
+
+            <div className="animate-fade-up flex flex-col gap-3 sm:max-w-md sm:flex-row">
+              <button
+                type="button"
+                onClick={onOpenPlanner}
+                className="btn-press inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-control bg-lime px-6 py-3 text-base font-bold text-on-lime hover:bg-lime/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
+              >
+                <LayoutDashboard className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>Open planner</span>
+              </button>
+              <button
+                type="button"
+                onClick={onBookPickup}
+                className="btn-press inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-control border border-on-primary/90 bg-primary/60 px-6 py-3 text-base font-bold text-on-primary hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime"
+              >
+                <CalendarPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>Book pickup</span>
+              </button>
+            </div>
+
+            {/* Compact planner-calculated comparison card */}
+            <div
+              aria-label="Missed farms comparison"
+              data-testid="landing-comparison-card"
+              className="animate-fade-up card-lift mt-1 w-full max-w-md rounded-card border border-lime/35 bg-primary/90 p-4 text-on-primary"
             >
-              <LayoutDashboard className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>Open planner</span>
-            </button>
-            <button
-              type="button"
-              onClick={onBookPickup}
-              className="btn-press inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-control border border-on-primary bg-primary px-6 py-3 text-base font-bold text-on-primary hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime"
-            >
-              <CalendarPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>Book pickup</span>
-            </button>
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <span className="text-sm font-bold text-on-primary/90">Missed farms</span>
+                <span className="rounded-full bg-on-primary/15 px-2.5 py-0.5 text-sm font-bold text-lime">
+                  Sample data
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1 rounded-control bg-on-primary/10 px-3 py-2.5">
+                  <span className="text-sm text-on-primary/85">Booking order</span>
+                  <span
+                    data-testid="landing-booking-missed"
+                    className="inline-flex items-center gap-1.5 font-headline text-2xl font-bold tabular-nums text-error-container"
+                  >
+                    <XCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <span>{sampleComparison.bookingMissed}</span>
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1 rounded-control bg-lime px-3 py-2.5 text-primary">
+                  <span className="text-sm font-bold">Our plan</span>
+                  <span
+                    data-testid="landing-our-missed"
+                    className="inline-flex items-center gap-1.5 font-headline text-2xl font-bold tabular-nums text-primary"
+                  >
+                    <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+                    <span>{sampleComparison.ourMissed}</span>
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-        <section aria-label="How it works" className="grid grid-cols-3 gap-3 sm:gap-4">
-          {STEPS.map(({ icon: Icon, title }) => (
-            <div
+      {/* Problem context line */}
+      <section className="mx-auto w-full max-w-6xl px-4 pt-12 pb-6 sm:px-6 md:px-10 md:pt-16">
+        <p className="max-w-3xl font-headline text-2xl font-bold leading-snug text-primary sm:text-3xl">
+          After paddy is harvested, farmers often have 10–25 days to clear straw and sow wheat.
+        </p>
+      </section>
+
+      {/* Three numbered steps */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-14 sm:px-6 md:px-10 md:pb-20">
+        <section aria-label="How it works" className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+          {STEPS.map(({ number, icon: Icon, title, line }) => (
+            <article
               key={title}
-              className="flex flex-col items-center justify-center gap-2 rounded-card border border-outline-variant bg-surface-card p-4 text-center sm:p-6"
+              className="card-lift flex flex-col gap-4 rounded-card border border-outline-variant bg-surface-card p-6"
             >
-              <Icon className="h-6 w-6 text-primary" aria-hidden="true" />
-              <span className="font-headline text-xl font-bold text-on-surface">{title}</span>
-            </div>
+              <div className="flex items-center justify-between">
+                <span className="inline-flex h-12 w-12 items-center justify-center rounded-control bg-lime text-primary">
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <span className="font-headline text-2xl font-bold tabular-nums text-outline">
+                  {number}
+                </span>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <h2 className="font-headline text-2xl font-bold text-primary">{title}</h2>
+                <p className="text-base leading-relaxed text-on-surface-variant">{line}</p>
+              </div>
+            </article>
           ))}
         </section>
       </main>
+
+      {/* Closing band */}
+      <section aria-label="Open the planner" className="bg-primary text-on-primary">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-5 px-4 py-12 sm:px-6 md:flex-row md:items-center md:px-10 md:py-14">
+          <h2 className="max-w-xl font-headline text-3xl font-bold leading-tight sm:text-4xl">
+            Clear every field <span className="text-lime">before sowing day</span>
+          </h2>
+          <button
+            type="button"
+            onClick={onOpenPlanner}
+            className="btn-press inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-control bg-lime px-7 py-3 text-base font-bold text-on-lime hover:bg-lime/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-on-primary sm:w-auto"
+          >
+            <LayoutDashboard className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span>Open planner</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-outline-variant bg-surface">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-2 px-4 py-6 text-sm text-on-surface-variant sm:flex-row sm:items-center sm:px-6 md:px-10">
+          <span className="font-bold text-primary">Team Divas</span>
+          <span>Photo: Mazhar Arslanoglu / Pexels</span>
+        </div>
+      </footer>
     </div>
   );
 }

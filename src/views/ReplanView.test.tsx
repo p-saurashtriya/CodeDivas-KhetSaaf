@@ -5,7 +5,7 @@ import App from '../App';
 describe('Milestone 4 — Break a baler & Replan', () => {
   it('breaks Baler B (moved 3, unchanged 1, missed 0) and breaks both balers (missed 4)', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Open planner' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Open planner' })[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Run plan' }));
 
     // Open replan screen (defaults to breaking Baler B)

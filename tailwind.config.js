@@ -35,7 +35,7 @@ export default {
       keyframes: {
         'hero-zoom': {
           '0%': { transform: 'scale(1)' },
-          '100%': { transform: 'scale(1.06)' },
+          '100%': { transform: 'scale(1.05)' },
         },
         'fade-up': {
           '0%': { opacity: '0', transform: 'translateY(12px)' },

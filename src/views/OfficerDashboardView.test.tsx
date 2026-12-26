@@ -5,7 +5,7 @@ import App from '../App';
 describe('Milestone 3 — Officer dashboard', () => {
   it('shows plan-not-run state, runs Our plan and Booking order, and calculates metrics', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Open planner' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Open planner' })[0]);
 
     expect(screen.getByRole('heading', { name: 'Officer dashboard' })).toBeInTheDocument();
     expect(screen.getByTestId('sample-data-badge')).toBeInTheDocument();

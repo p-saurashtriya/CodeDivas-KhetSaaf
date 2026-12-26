@@ -5,7 +5,7 @@ import App from '../App';
 describe('Milestone 5 — Booking order vs Our plan comparison', () => {
   it('shows Booking order (1 missed) side-by-side with Our plan (0 missed) and highlights Harpreet', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Open planner' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Open planner' })[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Compare both plans' }));
 
     expect(
