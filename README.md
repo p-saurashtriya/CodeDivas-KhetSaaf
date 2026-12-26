@@ -1,4 +1,4 @@
-# ParaliPlan 🌾
+# KHETSAAF🌾
 
 Crop residue collection scheduler for village coordinators (HLT-WM-10, Sustainability).
 
