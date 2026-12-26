@@ -1,0 +1,304 @@
+import { useAutoAnimate } from '@formkit/auto-animate/react';
+import {
+  AlertTriangle,
+  CalendarPlus,
+  Check,
+  GitCompare,
+  Play,
+  RotateCcw,
+  Wrench,
+} from 'lucide-react';
+import { AnimatedCounter } from '../components/AnimatedCounter';
+import { FarmCard } from '../components/FarmCard';
+import { formatShortDate } from '../planner/scheduler';
+import type { Baler, Farm, PlanMode, PlanSummary } from '../planner/types';
+
+interface OfficerDashboardViewProps {
+  farms: Farm[];
+  balers: Baler[];
+  today: string;
+  tonnesPerAcre: number;
+  mode: PlanMode;
+  plan: PlanSummary | null;
+  approved: boolean;
+  dataNotice?: string | null;
+  overrideWarningsByFarm: Record<string, string[]>;
+  onChangeMode: (mode: PlanMode) => void;
+  onRunPlan: () => void;
+  onApprove: () => void;
+  onOpenBreakBaler: () => void;
+  onOpenBookForFarmer: () => void;
+  onOpenComparison?: () => void;
+  onOverrideFarm: (farmId: string, newDate: string, newBalerId: string) => void;
+  onResetSampleData: () => void;
+}
+
+export function OfficerDashboardView({
+  farms,
+  balers,
+  today,
+  tonnesPerAcre,
+  mode,
+  plan,
+  approved,
+  dataNotice,
+  overrideWarningsByFarm,
+  onChangeMode,
+  onRunPlan,
+  onApprove,
+  onOpenBreakBaler,
+  onOpenBookForFarmer,
+  onOpenComparison,
+  onOverrideFarm,
+  onResetSampleData,
+}: OfficerDashboardViewProps) {
+  const [listRef] = useAutoAnimate<HTMLDivElement>({ duration: 320 });
+
+  const workingBalers = balers.filter((b) => b.working);
+  const allBalersBroken = balers.length > 0 && workingBalers.length === 0;
+  const totalAcresTonnes = farms.reduce((sum, f) => sum + f.acres * tonnesPerAcre, 0);
+
+  const missedCount = plan ? plan.missedCount : 0;
+  const toCollectT = plan ? plan.totalToCollectT : totalAcresTonnes;
+  const truckKm = plan ? plan.totalTruckKm : 0;
+
+  const jobByFarm = new Map((plan?.jobs ?? []).map((j) => [j.farmId, j]));
+
+  // Order farms according to the plan when run, otherwise bookedOrder.
+  const orderedFarms = plan
+    ? plan.jobs
+        .map((j) => farms.find((f) => f.id === j.farmId))
+        .filter((f): f is Farm => Boolean(f))
+    : farms.slice().sort((a, b) => a.bookedOrder - b.bookedOrder);
+
+  return (
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 pt-5 pb-28">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="font-headline text-3xl font-bold text-primary">Officer dashboard</h1>
+          <p className="text-sm text-on-surface-variant">
+            Today: {formatShortDate(today)} · {workingBalers.length} of {balers.length} balers working (
+            {balers.map((b) => `${b.name}${b.working ? '' : ' broken'}`).join(', ')})
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {approved && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary bg-lime px-3 py-1 text-sm font-bold text-primary">
+              <Check className="h-4 w-4" aria-hidden="true" />
+              <span>Plan approved</span>
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={onResetSampleData}
+            className="btn-press inline-flex min-h-[48px] items-center gap-1.5 rounded-control border border-outline-variant bg-surface-card px-3 text-sm font-bold text-on-surface hover:bg-surface-low"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            <span>Reset sample</span>
+          </button>
+        </div>
+      </div>
+
+      {dataNotice && (
+        <div
+          role="status"
+          className="rounded-control border border-outline-variant bg-surface-low px-4 py-3 text-sm text-on-surface-variant"
+        >
+          {dataNotice}
+        </div>
+      )}
+
+      {allBalersBroken && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-card border border-error bg-error-container p-4 text-sm font-bold text-on-error-container"
+        >
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <span>All balers are broken. Every pending farm is marked Missed until a baler works again.</span>
+        </div>
+      )}
+
+      {/* Big metrics (calculated, never hardcoded) */}
+      <section aria-label="Plan metrics" className="grid grid-cols-3 gap-2.5 sm:gap-4">
+        <div className="flex flex-col justify-between gap-1 rounded-card border border-outline-variant bg-surface-card p-3.5 sm:p-5">
+          <span className="text-sm font-bold text-on-surface-variant">Missed farms</span>
+          <span
+            data-testid="metric-missed"
+            className={`font-headline text-3xl font-bold sm:text-4xl ${
+              missedCount > 0 ? 'text-error' : 'text-primary'
+            }`}
+          >
+            <AnimatedCounter value={missedCount} />
+          </span>
+        </div>
+
+        <div className="flex flex-col justify-between gap-1 rounded-card border border-outline-variant bg-surface-card p-3.5 sm:p-5">
+          <span className="text-sm font-bold text-on-surface-variant">To collect (t)</span>
+          <span
+            data-testid="metric-tonnes"
+            className="font-headline text-3xl font-bold text-primary sm:text-4xl"
+          >
+            <AnimatedCounter value={toCollectT} suffix=" t" />
+          </span>
+        </div>
+
+        <div className="flex flex-col justify-between gap-1 rounded-card border border-outline-variant bg-surface-card p-3.5 sm:p-5">
+          <span className="text-sm font-bold text-on-surface-variant">Truck km</span>
+          <span
+            data-testid="metric-km"
+            className="font-headline text-3xl font-bold text-primary sm:text-4xl"
+          >
+            {plan ? <AnimatedCounter value={truckKm} decimals={1} suffix=" km" /> : '—'}
+          </span>
+        </div>
+      </section>
+
+      {/* Toggle: Booking order / Our plan */}
+      <section aria-label="Schedule mode" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          role="tablist"
+          aria-label="Booking order or Our plan"
+          className="grid w-full grid-cols-2 gap-1 rounded-control border border-outline-variant bg-surface-container p-1 sm:max-w-md"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'booking-order'}
+            onClick={() => onChangeMode('booking-order')}
+            className={`btn-press flex min-h-[48px] items-center justify-center rounded-lg px-3 text-sm font-bold ${
+              mode === 'booking-order'
+                ? 'bg-primary text-on-primary'
+                : 'bg-transparent text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            Booking order
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'our-plan'}
+            onClick={() => onChangeMode('our-plan')}
+            className={`btn-press flex min-h-[48px] items-center justify-center rounded-lg px-3 text-sm font-bold ${
+              mode === 'our-plan'
+                ? 'bg-primary text-on-primary'
+                : 'bg-transparent text-on-surface-variant hover:text-on-surface'
+            }`}
+          >
+            Our plan
+          </button>
+        </div>
+
+        {onOpenComparison && (
+          <button
+            type="button"
+            onClick={onOpenComparison}
+            className="btn-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-primary bg-surface-card px-4 text-sm font-bold text-primary hover:bg-lime/40"
+          >
+            <GitCompare className="h-4 w-4" aria-hidden="true" />
+            <span>Compare both plans</span>
+          </button>
+        )}
+      </section>
+
+      {/* Action buttons */}
+      <section aria-label="Officer actions" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <button
+          type="button"
+          onClick={onRunPlan}
+          className="btn-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-primary px-4 py-2 text-sm font-bold text-on-primary hover:bg-primary/90"
+        >
+          <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Run plan</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onApprove}
+          disabled={!plan}
+          className="btn-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-lime px-4 py-2 text-sm font-bold text-on-lime disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Approve</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenBreakBaler}
+          className="btn-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-error bg-error-container px-4 py-2 text-sm font-bold text-on-error-container"
+        >
+          <Wrench className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Break a baler</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenBookForFarmer}
+          className="btn-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-outline-variant bg-surface-card px-4 py-2 text-sm font-bold text-on-surface hover:bg-surface-low"
+        >
+          <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>Book for farmer</span>
+        </button>
+      </section>
+
+      {/* States: No farms / Plan not run / Farm list */}
+      {farms.length === 0 ? (
+        <section className="flex flex-col items-center gap-3 rounded-card border border-dashed border-outline bg-surface-card p-8 text-center">
+          <h2 className="font-headline text-2xl font-bold text-on-surface">No farms yet</h2>
+          <p className="text-base text-on-surface-variant">
+            Book a pickup for a farmer or load the sample data to run a plan.
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <button
+              type="button"
+              onClick={onOpenBookForFarmer}
+              className="btn-press inline-flex min-h-[48px] items-center justify-center rounded-control bg-primary px-5 text-sm font-bold text-on-primary"
+            >
+              Book for farmer
+            </button>
+            <button
+              type="button"
+              onClick={onResetSampleData}
+              className="btn-press inline-flex min-h-[48px] items-center justify-center rounded-control border border-outline-variant bg-surface-low px-5 text-sm font-bold text-on-surface"
+            >
+              Load sample farms
+            </button>
+          </div>
+        </section>
+      ) : (
+        <section aria-label="Farm cards" className="flex flex-col gap-3">
+          {!plan && (
+            <div
+              role="status"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-warning/50 bg-warning-container p-4 text-sm font-bold text-on-warning-container"
+            >
+              <span>Plan has not been run yet. Tap &ldquo;Run plan&rdquo; to assign balers and dates.</span>
+            </div>
+          )}
+
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-headline text-2xl font-bold text-on-surface">
+              {mode === 'our-plan' ? 'Our plan' : 'Booking order'} ({orderedFarms.length})
+            </h2>
+            <span className="text-sm text-on-surface-variant">
+              {mode === 'our-plan' ? 'Sorted by sowing deadline' : 'First-come booking order'}
+            </span>
+          </div>
+
+          <div ref={listRef} className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {orderedFarms.map((farm) => (
+              <FarmCard
+                key={farm.id}
+                farm={farm}
+                job={jobByFarm.get(farm.id) ?? null}
+                balers={balers}
+                tonnesPerAcre={tonnesPerAcre}
+                overrideWarnings={overrideWarningsByFarm[farm.id]}
+                onOverride={plan ? onOverrideFarm : undefined}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}

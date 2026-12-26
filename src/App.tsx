@@ -1,6 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppHeader, type AppRole } from './components/AppHeader';
+import { cloneSampleData } from './planner/sampleData';
+import { applyManualOverride, runPlan } from './planner/scheduler';
+import type { Baler, Buyer, Depot, Farm, PlanMode, PlanSummary } from './planner/types';
+import {
+  loadWorkspace,
+  resetSampleDataInSupabase,
+  savePlanToSupabase,
+} from './services/khetsaafRepo';
 import { LandingView } from './views/LandingView';
+import { OfficerDashboardView } from './views/OfficerDashboardView';
 import { PlaceholderRoleView } from './views/PlaceholderRoleView';
 
 type Screen = 'landing' | AppRole;
@@ -13,7 +22,134 @@ const ROLE_SUBTITLES: Record<AppRole, string> = {
 };
 
 export function App() {
+  const seed = cloneSampleData();
   const [screen, setScreen] = useState<Screen>('landing');
+  const [farms, setFarms] = useState<Farm[]>(seed.farms);
+  const [balers, setBalers] = useState<Baler[]>(seed.balers);
+  const [buyer, setBuyer] = useState<Buyer>(seed.buyer);
+  const [depot, setDepot] = useState<Depot>(seed.depot);
+  const [today, setToday] = useState<string>(seed.today);
+  const [tonnesPerAcre, setTonnesPerAcre] = useState<number>(seed.tonnesPerAcre);
+  const [mode, setMode] = useState<PlanMode>('our-plan');
+  const [planByMode, setPlanByMode] = useState<Record<PlanMode, PlanSummary | null>>({
+    'our-plan': null,
+    'booking-order': null,
+  });
+  const [approved, setApproved] = useState(false);
+  const [dataNotice, setDataNotice] = useState<string | null>(() =>
+    import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
+      ? null
+      : 'Supabase keys are not configured in .env yet. Showing PRD sample data in session memory.',
+  );
+  const [overrideWarnings, setOverrideWarnings] = useState<Record<string, string[]>>({});
+
+  useEffect(() => {
+    if (!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_ANON_KEY) {
+      return;
+    }
+    let active = true;
+    loadWorkspace().then((ws) => {
+      if (!active) return;
+      setFarms(ws.farms);
+      setBalers(ws.balers);
+      setBuyer(ws.buyer);
+      setDepot(ws.depot);
+      setToday(ws.today);
+      setTonnesPerAcre(ws.tonnesPerAcre);
+      if (ws.approvedMode) {
+        setMode(ws.approvedMode);
+        setApproved(true);
+      }
+      if (ws.warning) {
+        setDataNotice(ws.warning);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const currentPlan = planByMode[mode];
+
+  const handleRunPlan = (targetMode: PlanMode = mode) => {
+    const computed = runPlan({
+      farms,
+      balers,
+      buyer,
+      depot,
+      mode: targetMode,
+      today,
+      tonnesPerAcre,
+    });
+    setPlanByMode((prev) => ({ ...prev, [targetMode]: computed }));
+    setOverrideWarnings({});
+    setApproved(false);
+    void savePlanToSupabase({
+      mode: targetMode,
+      jobs: computed.jobs,
+      balers,
+      approved: false,
+    });
+  };
+
+  const handleChangeMode = (nextMode: PlanMode) => {
+    setMode(nextMode);
+    if (!planByMode[nextMode] && planByMode[mode]) {
+      const computed = runPlan({
+        farms,
+        balers,
+        buyer,
+        depot,
+        mode: nextMode,
+        today,
+        tonnesPerAcre,
+      });
+      setPlanByMode((prev) => ({ ...prev, [nextMode]: computed }));
+    }
+  };
+
+  const handleApprove = () => {
+    if (!currentPlan) return;
+    setApproved(true);
+    void savePlanToSupabase({
+      mode,
+      jobs: currentPlan.jobs,
+      balers,
+      approved: true,
+    });
+  };
+
+  const handleOverrideFarm = (farmId: string, newDate: string, newBalerId: string) => {
+    if (!currentPlan) return;
+    const result = applyManualOverride({
+      plan: currentPlan,
+      farms,
+      balers,
+      buyer,
+      depot,
+      farmId,
+      newDate,
+      newBalerId,
+      tonnesPerAcre,
+    });
+    setPlanByMode((prev) => ({ ...prev, [mode]: result.plan }));
+    setOverrideWarnings((prev) => ({ ...prev, [farmId]: result.warnings }));
+    setApproved(false);
+  };
+
+  const handleResetSample = () => {
+    const fresh = cloneSampleData();
+    setFarms(fresh.farms);
+    setBalers(fresh.balers);
+    setBuyer(fresh.buyer);
+    setDepot(fresh.depot);
+    setToday(fresh.today);
+    setTonnesPerAcre(fresh.tonnesPerAcre);
+    setPlanByMode({ 'our-plan': null, 'booking-order': null });
+    setOverrideWarnings({});
+    setApproved(false);
+    void resetSampleDataInSupabase();
+  };
 
   if (screen === 'landing') {
     return (
@@ -34,11 +170,23 @@ export function App() {
       />
 
       {screen === 'officer' && (
-        <PlaceholderRoleView
-          title="Officer dashboard"
-          milestone="Coming in Milestone 3"
-          description="Shared baler, truck and buyer planning view for the nodal officer."
-          onReturnToOfficer={() => setScreen('officer')}
+        <OfficerDashboardView
+          farms={farms}
+          balers={balers}
+          today={today}
+          tonnesPerAcre={tonnesPerAcre}
+          mode={mode}
+          plan={currentPlan}
+          approved={approved}
+          dataNotice={dataNotice}
+          overrideWarningsByFarm={overrideWarnings}
+          onChangeMode={handleChangeMode}
+          onRunPlan={() => handleRunPlan(mode)}
+          onApprove={handleApprove}
+          onOpenBreakBaler={() => setDataNotice('Baler breakdown & replan screen arrives in Milestone 4.')}
+          onOpenBookForFarmer={() => setScreen('farmer')}
+          onOverrideFarm={handleOverrideFarm}
+          onResetSampleData={handleResetSample}
         />
       )}
       {screen === 'farmer' && (
