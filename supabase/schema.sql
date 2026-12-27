@@ -80,6 +80,7 @@ alter table public.app_state enable row level security;
 create policy "demo_read_farms" on public.farms for select using (true);
 create policy "demo_insert_farms" on public.farms for insert with check (acres > 0 and deadline >= harvest_date);
 create policy "demo_update_farms" on public.farms for update using (true) with check (acres > 0 and deadline >= harvest_date);
+create policy "demo_delete_farms" on public.farms for delete using (true);
 
 create policy "demo_read_balers" on public.balers for select using (true);
 create policy "demo_insert_balers" on public.balers for insert with check (true);

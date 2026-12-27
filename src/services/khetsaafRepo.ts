@@ -225,14 +225,14 @@ export async function resetSampleDataInSupabase(): Promise<{ ok: boolean; error?
     }),
   ]);
 
-  // Best-effort cleanup of any extra demo bookings (safe even if delete policy wasn't added).
-  await supabase
+  const delExtraFarms = await supabase
     .from('farms')
     .delete()
     .not('id', 'in', `(${sampleFarmIds.join(',')})`);
 
   const err =
     delJobs.error ??
+    delExtraFarms.error ??
     balersRes.error ??
     farmsRes.error ??
     buyerRes.error ??
