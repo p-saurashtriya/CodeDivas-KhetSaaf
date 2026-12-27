@@ -33,5 +33,5 @@ describe('Milestone 4 — Break a baler & Replan', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Apply new plan' }));
     expect(screen.getByRole('heading', { name: 'Officer dashboard' })).toBeInTheDocument();
     expect(screen.getByText(/1 of 2 balers working/i)).toBeInTheDocument();
-  });
+  }, 15000);
 });

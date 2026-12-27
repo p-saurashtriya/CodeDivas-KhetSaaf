@@ -7,6 +7,7 @@ import type {
   Farm,
   Job,
   MoneyBreakdown,
+  PlanMode,
   PlannerInput,
   PlanSummary,
   Point,
@@ -561,4 +562,46 @@ export function applyManualOverride(params: {
   };
 
   return { plan: updatedPlan, warnings };
+}
+
+export function hydratePlanFromJobs(params: {
+  mode: PlanMode;
+  jobs: Job[];
+  farms: Farm[];
+  buyer: Buyer;
+  depot: Depot;
+  tonnesPerAcre?: number;
+}): PlanSummary {
+  const { mode, jobs, farms, buyer, depot, tonnesPerAcre = SAMPLE_TONNES_PER_ACRE } = params;
+  const farmById = new Map(farms.map((f) => [f.id, f]));
+  const farmsByDate = new Map<string, Farm[]>();
+
+  for (const job of jobs) {
+    if (!job.date || job.status === 'Missed') continue;
+    const farm = farmById.get(job.farmId);
+    if (!farm) continue;
+    const list = farmsByDate.get(job.date) ?? [];
+    list.push(farm);
+    farmsByDate.set(job.date, list);
+  }
+
+  const sortedDates = Array.from(farmsByDate.keys()).sort();
+  const dailyDispatch = sortedDates.map((date) =>
+    buildDailyTruckLoads(date, farmsByDate.get(date)!, buyer, depot, tonnesPerAcre),
+  );
+  const loads = dailyDispatch.flatMap((d) => d.loads);
+
+  return {
+    mode,
+    jobs,
+    loads,
+    dailyDispatch,
+    missedCount: jobs.filter((j) => j.status === 'Missed').length,
+    totalToCollectT: roundKm(farms.reduce((sum, f) => sum + f.acres * tonnesPerAcre, 0)),
+    scheduledCollectT: roundKm(
+      jobs.filter((j) => j.status !== 'Missed').reduce((sum, j) => sum + j.tonnes, 0),
+    ),
+    totalDepotT: roundKm(dailyDispatch.reduce((sum, d) => sum + d.toDepotTonnes, 0)),
+    totalTruckKm: roundKm(dailyDispatch.reduce((sum, d) => sum + d.truckKm, 0)),
+  };
 }

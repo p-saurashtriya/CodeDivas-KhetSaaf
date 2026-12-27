@@ -1,20 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AppHeader, type AppRole } from './components/AppHeader';
 import { cloneSampleData } from './planner/sampleData';
-import { applyManualOverride, replanOnBreakdown, runPlan } from './planner/scheduler';
+import {
+  applyManualOverride,
+  hydratePlanFromJobs,
+  replanOnBreakdown,
+  runPlan,
+} from './planner/scheduler';
 import type { Baler, Buyer, Depot, Farm, PlanMode, PlanSummary } from './planner/types';
 import {
   addFarmToSupabase,
   loadWorkspace,
   resetSampleDataInSupabase,
   savePlanToSupabase,
+  updateBuyerInSupabase,
 } from './services/khetsaafRepo';
+import { BuyerReceivingView } from './views/BuyerReceivingView';
 import { ComparisonView } from './views/ComparisonView';
 import { FarmerBookingView, type NewBookingInput } from './views/FarmerBookingView';
 import { LandingView } from './views/LandingView';
 import { OfficerDashboardView } from './views/OfficerDashboardView';
 import { OperatorJobsView } from './views/OperatorJobsView';
-import { PlaceholderRoleView } from './views/PlaceholderRoleView';
 import { ReplanView } from './views/ReplanView';
 
 type Screen = 'landing' | AppRole | 'replan' | 'compare';
@@ -43,6 +49,7 @@ export function App() {
   const [approved, setApproved] = useState(false);
   const [selectedBrokenIds, setSelectedBrokenIds] = useState<string[]>(['B']);
   const [officerBookingMode, setOfficerBookingMode] = useState(false);
+  const [confirmedLoadWeights, setConfirmedLoadWeights] = useState<Record<string, number>>({});
   const [dataNotice, setDataNotice] = useState<string | null>(() =>
     import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
       ? null
@@ -66,6 +73,18 @@ export function App() {
       if (ws.approvedMode) {
         setMode(ws.approvedMode);
         setApproved(true);
+      }
+      if (ws.jobs.length > 0) {
+        const restoredMode = ws.approvedMode ?? 'our-plan';
+        const restored = hydratePlanFromJobs({
+          mode: restoredMode,
+          jobs: ws.jobs,
+          farms: ws.farms,
+          buyer: ws.buyer,
+          depot: ws.depot,
+          tonnesPerAcre: ws.tonnesPerAcre,
+        });
+        setPlanByMode((prev) => ({ ...prev, [restoredMode]: restored }));
       }
       if (ws.warning) {
         setDataNotice(ws.warning);
@@ -229,6 +248,12 @@ export function App() {
     setPlanByMode((prev) => ({ ...prev, [mode]: result.plan }));
     setOverrideWarnings((prev) => ({ ...prev, [farmId]: result.warnings }));
     setApproved(false);
+    void savePlanToSupabase({
+      mode,
+      jobs: result.plan.jobs,
+      balers,
+      approved: false,
+    });
   };
 
   const handleBookFarm = (input: NewBookingInput) => {
@@ -297,6 +322,43 @@ export function App() {
       balers,
       approved,
     });
+  };
+
+  const handleUpdateBuyer = (dailyCapacityT: number, pricePerT: number) => {
+    const nextBuyer: Buyer = { ...buyer, dailyCapacityT, pricePerT };
+    setBuyer(nextBuyer);
+    setPlanByMode((prev) => ({
+      'our-plan': prev['our-plan']
+        ? runPlan({
+            farms,
+            balers,
+            buyer: nextBuyer,
+            depot,
+            mode: 'our-plan',
+            today,
+            tonnesPerAcre,
+            completedJobs: prev['our-plan'].jobs.filter(
+              (j) => j.status === 'Baled' || j.status === 'Delivered',
+            ),
+          })
+        : null,
+      'booking-order': prev['booking-order']
+        ? runPlan({
+            farms,
+            balers,
+            buyer: nextBuyer,
+            depot,
+            mode: 'booking-order',
+            today,
+            tonnesPerAcre,
+          })
+        : null,
+    }));
+    void updateBuyerInSupabase(nextBuyer);
+  };
+
+  const handleConfirmLoadWeight = (loadId: string, measuredTonnes: number) => {
+    setConfirmedLoadWeights((prev) => ({ ...prev, [loadId]: measuredTonnes }));
   };
 
   const handleResetSample = () => {
@@ -420,11 +482,17 @@ export function App() {
         />
       )}
       {screen === 'buyer' && (
-        <PlaceholderRoleView
-          title="Buyer receiving"
-          milestone="Coming in Milestone 8"
-          description="Set daily capacity and price per tonne, review incoming truck loads (up to 10 t) and village depot overflow."
-          onReturnToOfficer={() => setScreen('officer')}
+        <BuyerReceivingView
+          buyer={buyer}
+          depot={depot}
+          farms={farms}
+          today={today}
+          tonnesPerAcre={tonnesPerAcre}
+          plan={planByMode['our-plan']}
+          confirmedWeights={confirmedLoadWeights}
+          onUpdateBuyer={handleUpdateBuyer}
+          onConfirmLoadWeight={handleConfirmLoadWeight}
+          onRunPlan={() => handleRunPlan('our-plan')}
         />
       )}
     </div>

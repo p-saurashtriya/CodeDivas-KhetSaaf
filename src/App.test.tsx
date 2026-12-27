@@ -51,7 +51,7 @@ describe('Landing page & Role switcher', () => {
     expect(screen.getByRole('heading', { name: 'Operator jobs' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Buyer' }));
-    expect(screen.getByRole('heading', { name: 'Buyer receiving' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Buyer receiving/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'KhetSaaf home' }));
     expect(
