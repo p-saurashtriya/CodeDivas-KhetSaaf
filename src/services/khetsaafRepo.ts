@@ -183,6 +183,7 @@ export async function resetSampleDataInSupabase(): Promise<{ ok: boolean; error?
     return { ok: false, error: 'Supabase not configured in .env.' };
   }
   const seed = cloneSampleData();
+  const sampleFarmIds = seed.farms.map((f) => f.id);
   const [delJobs, balersRes, farmsRes, buyerRes, depotRes, stateRes] = await Promise.all([
     supabase.from('jobs').delete().neq('farm_id', ''),
     supabase.from('balers').upsert(seed.balers),
@@ -223,6 +224,12 @@ export async function resetSampleDataInSupabase(): Promise<{ ok: boolean; error?
       updated_at: new Date().toISOString(),
     }),
   ]);
+
+  // Best-effort cleanup of any extra demo bookings (safe even if delete policy wasn't added).
+  await supabase
+    .from('farms')
+    .delete()
+    .not('id', 'in', `(${sampleFarmIds.join(',')})`);
 
   const err =
     delJobs.error ??

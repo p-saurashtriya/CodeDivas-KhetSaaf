@@ -31,10 +31,22 @@ describe('Milestone 3 — Officer dashboard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     expect(screen.getByText('Plan approved')).toBeInTheDocument();
 
-    // Reset sample data requires confirm step
+    // Reset sample data requires confirm step and restores 4 farms, 2 balers, buyer 30 t & 1800
+    fireEvent.click(screen.getByRole('button', { name: 'Buyer' }));
+    fireEvent.change(screen.getByLabelText('Daily capacity (t/day)'), { target: { value: '20' } });
+    fireEvent.change(screen.getByLabelText('Price per tonne (₹)'), { target: { value: '1200' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Update buyer terms' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Officer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Reset sample data' }));
     expect(screen.getByText('Restore PRD sample data?')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Confirm reset' }));
     expect(screen.getByText(/Plan has not been run yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/2 of 2 balers working/i)).toBeInTheDocument();
+    expect(screen.getByText(/(Our plan|Booking order) \(4\)/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Buyer' }));
+    expect(screen.getByLabelText('Daily capacity (t/day)')).toHaveValue(30);
+    expect(screen.getByLabelText('Price per tonne (₹)')).toHaveValue(1800);
   });
 });

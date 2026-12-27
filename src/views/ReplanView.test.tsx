@@ -18,8 +18,13 @@ describe('Milestone 4 — Break a baler & Replan', () => {
       expect(screen.getByTestId('replan-missed')).toHaveTextContent('0');
     });
 
-    // Now break Baler A too -> all 4 missed, no crash
+    // Attempting to break Baler A (the last working baler) asks for confirmation first
     fireEvent.click(screen.getByRole('button', { name: /Baler A/i }));
+    expect(screen.getByText(/all pending farms will be marked Missed/i)).toBeInTheDocument();
+    expect(screen.getByTestId('replan-missed')).toHaveTextContent('0');
+
+    // Confirm breaking the last baler -> all 4 missed, no crash
+    fireEvent.click(screen.getByRole('button', { name: 'Break last baler' }));
     await waitFor(() => {
       expect(screen.getByTestId('replan-missed')).toHaveTextContent('4');
     });

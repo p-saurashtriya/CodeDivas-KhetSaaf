@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import App from '../App';
 
@@ -20,12 +20,14 @@ describe('Milestone 6 — Farmer booking & Officer booking', () => {
     ).toBeInTheDocument();
   });
 
-  it('books Balwinder Singh (PRD Test 6) with date <= 7 Nov and exact PRD §10 bill', () => {
+  it('books Balwinder Singh (PRD Test 6) with date <= 7 Nov, exact PRD §10 bill, and blocks duplicates', async () => {
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Book pickup' }));
 
     fireEvent.click(screen.getByRole('button', { name: 'Book pickup' }));
-    expect(screen.getByTestId('booking-confirmation')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('booking-confirmation')).toBeInTheDocument();
+    });
     expect(screen.getByTestId('confirmation-date')).toHaveTextContent('5 Nov');
     expect(screen.getByText('Demo only')).toBeInTheDocument();
     expect(screen.getByTestId('bill-buyer')).toHaveTextContent('₹25,200');
@@ -33,8 +35,16 @@ describe('Milestone 6 — Farmer booking & Officer booking', () => {
     expect(screen.getByTestId('bill-transport')).toHaveTextContent('₹7,000');
     expect(screen.getByTestId('bill-net')).toHaveTextContent('₹4,200');
 
-    // Return to officer dashboard and confirm Balwinder appears in farm list
+    // Submitting the same farmer + village + harvest date again is blocked
+    fireEvent.click(screen.getByRole('button', { name: 'Book pickup' }));
+    await waitFor(() => {
+      expect(
+        screen.getByText(/A booking already exists for Balwinder Singh in Kishanpura on 4 Nov/i),
+      ).toBeInTheDocument();
+    });
+
+    // Return to officer dashboard and confirm Balwinder appears only once
     fireEvent.click(screen.getByRole('button', { name: 'View on Officer dashboard' }));
-    expect(screen.getByText('Balwinder Singh')).toBeInTheDocument();
+    expect(screen.getAllByText('Balwinder Singh')).toHaveLength(1);
   });
 });

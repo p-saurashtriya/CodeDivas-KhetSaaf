@@ -260,7 +260,7 @@ export function App() {
     });
   };
 
-  const handleBookFarm = (input: NewBookingInput) => {
+  const handleBookFarm = async (input: NewBookingInput) => {
     const nextOrder =
       farms.reduce((max, f) => Math.max(max, f.bookedOrder), 0) + 1;
     const newFarm: Farm = {
@@ -299,8 +299,8 @@ export function App() {
     setPlanByMode({ 'our-plan': recomputedOur, 'booking-order': recomputedBooking });
     setApproved(false);
 
-    void addFarmToSupabase(newFarm);
-    void savePlanToSupabase({
+    await addFarmToSupabase(newFarm);
+    await savePlanToSupabase({
       mode: 'our-plan',
       jobs: recomputedOur.jobs,
       balers,
@@ -487,6 +487,7 @@ export function App() {
           today={today}
           tonnesPerAcre={tonnesPerAcre}
           buyer={buyer}
+          existingFarms={farms}
           openedByOfficer={officerBookingMode}
           onBookFarm={handleBookFarm}
           onBackToOfficer={() => {

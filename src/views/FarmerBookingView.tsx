@@ -21,8 +21,9 @@ interface FarmerBookingViewProps {
   today: string;
   tonnesPerAcre: number;
   buyer: Buyer;
+  existingFarms: Farm[];
   openedByOfficer?: boolean;
-  onBookFarm: (input: NewBookingInput) => { farm: Farm; job: Job | null };
+  onBookFarm: (input: NewBookingInput) => Promise<{ farm: Farm; job: Job | null }> | { farm: Farm; job: Job | null };
   onBackToOfficer?: () => void;
 }
 
@@ -42,6 +43,7 @@ export function FarmerBookingView({
   today,
   tonnesPerAcre,
   buyer,
+  existingFarms,
   openedByOfficer = false,
   onBookFarm,
   onBackToOfficer,
@@ -53,10 +55,13 @@ export function FarmerBookingView({
   const [harvestDate, setHarvestDate] = useState(today);
   const [deadline, setDeadline] = useState('2026-11-07');
   const [errors, setErrors] = useState<string[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
   const [confirmation, setConfirmation] = useState<{ farm: Farm; job: Job | null } | null>(null);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
+
     const nextErrors: string[] = [];
     const trimmedName = name.trim();
     const trimmedVillage = village.trim();
@@ -81,23 +86,44 @@ export function FarmerBookingView({
       nextErrors.push('Sowing deadline cannot be before the harvest date.');
     }
 
+    const isDuplicate =
+      trimmedName &&
+      trimmedVillage &&
+      harvestDate &&
+      existingFarms.some(
+        (f) =>
+          f.name.trim().toLowerCase() === trimmedName.toLowerCase() &&
+          f.village.trim().toLowerCase() === trimmedVillage.toLowerCase() &&
+          f.harvestDate === harvestDate,
+      );
+    if (isDuplicate) {
+      nextErrors.push(
+        `A booking already exists for ${trimmedName} in ${trimmedVillage} on ${formatShortDate(harvestDate)}.`,
+      );
+    }
+
     if (nextErrors.length > 0) {
       setErrors(nextErrors);
       return;
     }
 
     setErrors([]);
-    const coords = VILLAGE_COORDS[trimmedVillage.toLowerCase()] ?? { x: 3, y: 3 };
-    const result = onBookFarm({
-      name: trimmedName,
-      village: trimmedVillage,
-      acres: parsedAcres,
-      harvestDate,
-      deadline,
-      x: coords.x,
-      y: coords.y,
-    });
-    setConfirmation(result);
+    setIsSaving(true);
+    try {
+      const coords = VILLAGE_COORDS[trimmedVillage.toLowerCase()] ?? { x: 3, y: 3 };
+      const result = await onBookFarm({
+        name: trimmedName,
+        village: trimmedVillage,
+        acres: parsedAcres,
+        harvestDate,
+        deadline,
+        x: coords.x,
+        y: coords.y,
+      });
+      setConfirmation(result);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const bill = confirmation
@@ -221,10 +247,11 @@ export function FarmerBookingView({
 
           <button
             type="submit"
-            className="btn-press inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-control bg-primary px-6 py-3 text-base font-bold text-on-primary hover:bg-primary/90"
+            disabled={isSaving}
+            className="btn-press inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-control bg-primary px-6 py-3 text-base font-bold text-on-primary hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <CalendarPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span>{t.bookPickup}</span>
+            <span>{isSaving ? 'Saving…' : t.bookPickup}</span>
           </button>
         </form>
       </section>

@@ -8,6 +8,7 @@ import {
   Wrench,
   XCircle,
 } from 'lucide-react';
+import { useState } from 'react';
 import { AnimatedCounter } from '../components/AnimatedCounter';
 import { StatusBadge } from '../components/StatusBadge';
 import { COPY, type Lang } from '../i18n/translations';
@@ -36,11 +37,22 @@ export function ReplanView({
   onBack,
 }: ReplanViewProps) {
   const t = COPY[lang].replan;
+  const [pendingBreakAllId, setPendingBreakAllId] = useState<string | null>(null);
   const brokenNames = balers
     .filter((b) => selectedBrokenIds.includes(b.id))
     .map((b) => b.name);
   const workingAfter = balers.filter((b) => !selectedBrokenIds.includes(b.id)).length;
   const allBroken = workingAfter === 0;
+  const pendingBaler = balers.find((b) => b.id === pendingBreakAllId) ?? null;
+
+  const handleBalerClick = (balerId: string, isBroken: boolean) => {
+    if (!isBroken && workingAfter === 1) {
+      setPendingBreakAllId(balerId);
+      return;
+    }
+    setPendingBreakAllId(null);
+    onToggleBrokenBaler(balerId);
+  };
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-4 pt-5 pb-28">
@@ -75,7 +87,7 @@ export function ReplanView({
                 key={baler.id}
                 type="button"
                 aria-pressed={isBroken}
-                onClick={() => onToggleBrokenBaler(baler.id)}
+                onClick={() => handleBalerClick(baler.id, isBroken)}
                 className={`btn-press flex min-h-[56px] items-center justify-between gap-3 rounded-control border px-4 py-3 text-left font-bold transition-colors ${
                   isBroken
                     ? 'border-error bg-error-container text-on-error-container'
@@ -93,6 +105,37 @@ export function ReplanView({
             );
           })}
         </div>
+
+        {pendingBaler && (
+          <div
+            role="alert"
+            className="flex flex-col gap-3 rounded-control border border-error bg-error-container p-4 text-sm font-bold text-on-error-container"
+          >
+            <p>
+              Breaking {pendingBaler.name} leaves 0 working balers — all pending farms will be marked Missed. Continue?
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const id = pendingBaler.id;
+                  setPendingBreakAllId(null);
+                  onToggleBrokenBaler(id);
+                }}
+                className="btn-press inline-flex min-h-[48px] items-center rounded-control bg-error px-4 text-sm font-bold text-on-primary"
+              >
+                Break last baler
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingBreakAllId(null)}
+                className="btn-press inline-flex min-h-[48px] items-center rounded-control border border-outline-variant bg-surface-card px-4 text-sm font-bold text-on-surface"
+              >
+                Keep working
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {replan && (
