@@ -102,6 +102,10 @@ create policy "demo_read_app_state" on public.app_state for select using (true);
 create policy "demo_insert_app_state" on public.app_state for insert with check (id = 'default');
 create policy "demo_update_app_state" on public.app_state for update using (id = 'default') with check (id = 'default');
 
+-- Grant schema and table privileges to anon/authenticated so RLS policies apply
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.farms, public.balers, public.buyers, public.depots, public.jobs, public.app_state to anon, authenticated;
+
 -- Sample seed data (PRD.md §8)
 insert into public.app_state (id, today_date, tonnes_per_acre, approved_mode)
 values ('default', '2026-11-04', 2, null)
