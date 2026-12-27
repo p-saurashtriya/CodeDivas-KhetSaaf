@@ -176,12 +176,12 @@ export function OfficerDashboardView({
       )}
 
       {/* Big metrics (calculated, never hardcoded) */}
-      <section aria-label="Plan metrics" className="grid grid-cols-3 gap-2.5 sm:gap-4">
-        <div className="flex flex-col justify-between gap-1 rounded-card border border-outline-variant bg-surface-card p-3.5 sm:p-5">
-          <span className="text-sm font-bold text-on-surface-variant">Missed farms</span>
+      <section aria-label="Plan metrics" className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="flex flex-col justify-between gap-1 rounded-card border border-outline-variant bg-surface-card p-3 sm:p-5">
+          <span className="text-sm font-bold leading-snug text-on-surface-variant">Missed farms</span>
           <span
             data-testid="metric-missed"
-            className={`font-headline text-3xl font-bold sm:text-4xl ${
+            className={`font-headline text-2xl font-bold sm:text-4xl ${
               missedCount > 0 ? 'text-error' : 'text-primary'
             }`}
           >
@@ -189,21 +189,21 @@ export function OfficerDashboardView({
           </span>
         </div>
 
-        <div className="flex flex-col justify-between gap-1 rounded-card border border-outline-variant bg-surface-card p-3.5 sm:p-5">
-          <span className="text-sm font-bold text-on-surface-variant">To collect (t)</span>
+        <div className="flex flex-col justify-between gap-1 rounded-card border border-outline-variant bg-surface-card p-3 sm:p-5">
+          <span className="text-sm font-bold leading-snug text-on-surface-variant">To collect (t)</span>
           <span
             data-testid="metric-tonnes"
-            className="font-headline text-3xl font-bold text-primary sm:text-4xl"
+            className="font-headline text-2xl font-bold text-primary sm:text-4xl"
           >
             <AnimatedCounter value={toCollectT} suffix=" t" />
           </span>
         </div>
 
-        <div className="flex flex-col justify-between gap-1 rounded-card border border-outline-variant bg-surface-card p-3.5 sm:p-5">
-          <span className="text-sm font-bold text-on-surface-variant">Truck km</span>
+        <div className="flex flex-col justify-between gap-1 rounded-card border border-outline-variant bg-surface-card p-3 sm:p-5">
+          <span className="text-sm font-bold leading-snug text-on-surface-variant">Truck km</span>
           <span
             data-testid="metric-km"
-            className="font-headline text-3xl font-bold text-primary sm:text-4xl"
+            className="font-headline text-2xl font-bold text-primary sm:text-4xl"
           >
             {plan ? <AnimatedCounter value={truckKm} decimals={1} suffix=" km" /> : '—'}
           </span>

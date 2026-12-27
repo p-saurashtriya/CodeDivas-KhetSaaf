@@ -28,6 +28,14 @@
   input {
     font-size: max(14px, 1em);
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible,
+  input:focus-visible {
+    outline: 2px solid #12351f;
+    outline-offset: 2px;
+  }
 }
 
 .btn-press {

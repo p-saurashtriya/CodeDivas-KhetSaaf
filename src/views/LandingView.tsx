@@ -177,7 +177,7 @@ export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
                 <span className="inline-flex h-12 w-12 items-center justify-center rounded-control bg-lime text-primary">
                   <Icon className="h-6 w-6" aria-hidden="true" />
                 </span>
-                <span className="font-headline text-2xl font-bold tabular-nums text-outline">
+                <span className="font-headline text-2xl font-bold tabular-nums text-on-surface-variant">
                   {number}
                 </span>
               </div>
