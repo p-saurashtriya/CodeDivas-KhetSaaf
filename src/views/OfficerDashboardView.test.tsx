@@ -27,5 +27,11 @@ describe('Milestone 3 — Officer dashboard', () => {
     // Approve button works
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     expect(screen.getByText('Plan approved')).toBeInTheDocument();
+
+    // Reset sample data requires confirm step
+    fireEvent.click(screen.getByRole('button', { name: 'Reset sample data' }));
+    expect(screen.getByText('Restore PRD sample data?')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm reset' }));
+    expect(screen.getByText(/Plan has not been run yet/i)).toBeInTheDocument();
   });
 });

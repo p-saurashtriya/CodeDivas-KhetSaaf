@@ -8,6 +8,7 @@ import {
   RotateCcw,
   Wrench,
 } from 'lucide-react';
+import { useState } from 'react';
 import { AnimatedCounter } from '../components/AnimatedCounter';
 import { FarmCard } from '../components/FarmCard';
 import { formatShortDate } from '../planner/scheduler';
@@ -21,7 +22,10 @@ interface OfficerDashboardViewProps {
   mode: PlanMode;
   plan: PlanSummary | null;
   approved: boolean;
+  isLoading?: boolean;
   dataNotice?: string | null;
+  dataNoticeIsError?: boolean;
+  onDismissNotice?: () => void;
   overrideWarningsByFarm: Record<string, string[]>;
   onChangeMode: (mode: PlanMode) => void;
   onRunPlan: () => void;
@@ -41,7 +45,10 @@ export function OfficerDashboardView({
   mode,
   plan,
   approved,
+  isLoading = false,
   dataNotice,
+  dataNoticeIsError = false,
+  onDismissNotice,
   overrideWarningsByFarm,
   onChangeMode,
   onRunPlan,
@@ -53,6 +60,7 @@ export function OfficerDashboardView({
   onResetSampleData,
 }: OfficerDashboardViewProps) {
   const [listRef] = useAutoAnimate<HTMLDivElement>({ duration: 320 });
+  const [confirmingReset, setConfirmingReset] = useState(false);
 
   const workingBalers = balers.filter((b) => b.working);
   const allBalersBroken = balers.length > 0 && workingBalers.length === 0;
@@ -88,23 +96,72 @@ export function OfficerDashboardView({
               <span>Plan approved</span>
             </span>
           )}
-          <button
-            type="button"
-            onClick={onResetSampleData}
-            className="btn-press inline-flex min-h-[48px] items-center gap-1.5 rounded-control border border-outline-variant bg-surface-card px-3 text-sm font-bold text-on-surface hover:bg-surface-low"
-          >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            <span>Reset sample</span>
-          </button>
+          {confirmingReset ? (
+            <div className="flex flex-wrap items-center gap-2 rounded-control border border-error bg-error-container px-3 py-1.5">
+              <span className="text-sm font-bold text-on-error-container">
+                Restore PRD sample data?
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmingReset(false);
+                  onResetSampleData();
+                }}
+                className="btn-press inline-flex min-h-[48px] items-center rounded-control bg-error px-3 text-sm font-bold text-on-primary"
+              >
+                Confirm reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmingReset(false)}
+                className="btn-press inline-flex min-h-[48px] items-center rounded-control border border-outline-variant bg-surface-card px-3 text-sm font-bold text-on-surface"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmingReset(true)}
+              className="btn-press inline-flex min-h-[48px] items-center gap-1.5 rounded-control border border-outline-variant bg-surface-card px-3 text-sm font-bold text-on-surface hover:bg-surface-low"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <span>Reset sample data</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {dataNotice && (
+      {isLoading && (
         <div
           role="status"
-          className="rounded-control border border-outline-variant bg-surface-low px-4 py-3 text-sm text-on-surface-variant"
+          aria-live="polite"
+          className="rounded-control border border-outline-variant bg-surface-low px-4 py-3 text-sm font-bold text-on-surface"
         >
-          {dataNotice}
+          Loading saved plan from Supabase…
+        </div>
+      )}
+
+      {dataNotice && (
+        <div
+          role={dataNoticeIsError ? 'alert' : 'status'}
+          aria-live="polite"
+          className={`flex items-center justify-between gap-3 rounded-control border px-4 py-3 text-sm ${
+            dataNoticeIsError
+              ? 'border-error bg-error-container font-bold text-on-error-container'
+              : 'border-outline-variant bg-surface-low text-on-surface'
+          }`}
+        >
+          <span>{dataNotice}</span>
+          {onDismissNotice && (
+            <button
+              type="button"
+              onClick={onDismissNotice}
+              className="btn-press inline-flex min-h-[48px] shrink-0 items-center rounded-control border border-current/30 px-3 text-sm font-bold"
+            >
+              Dismiss
+            </button>
+          )}
         </div>
       )}
 

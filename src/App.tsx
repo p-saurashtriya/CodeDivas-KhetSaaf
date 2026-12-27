@@ -50,11 +50,15 @@ export function App() {
   const [selectedBrokenIds, setSelectedBrokenIds] = useState<string[]>(['B']);
   const [officerBookingMode, setOfficerBookingMode] = useState(false);
   const [confirmedLoadWeights, setConfirmedLoadWeights] = useState<Record<string, number>>({});
+  const [isLoadingWorkspace, setIsLoadingWorkspace] = useState<boolean>(() =>
+    Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY),
+  );
   const [dataNotice, setDataNotice] = useState<string | null>(() =>
     import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY
       ? null
       : 'Supabase keys are not configured in .env yet. Showing PRD sample data in session memory.',
   );
+  const [dataNoticeIsError, setDataNoticeIsError] = useState(false);
   const [overrideWarnings, setOverrideWarnings] = useState<Record<string, string[]>>({});
 
   useEffect(() => {
@@ -62,34 +66,39 @@ export function App() {
       return;
     }
     let active = true;
-    loadWorkspace().then((ws) => {
-      if (!active) return;
-      setFarms(ws.farms);
-      setBalers(ws.balers);
-      setBuyer(ws.buyer);
-      setDepot(ws.depot);
-      setToday(ws.today);
-      setTonnesPerAcre(ws.tonnesPerAcre);
-      if (ws.approvedMode) {
-        setMode(ws.approvedMode);
-        setApproved(true);
-      }
-      if (ws.jobs.length > 0) {
-        const restoredMode = ws.approvedMode ?? 'our-plan';
-        const restored = hydratePlanFromJobs({
-          mode: restoredMode,
-          jobs: ws.jobs,
-          farms: ws.farms,
-          buyer: ws.buyer,
-          depot: ws.depot,
-          tonnesPerAcre: ws.tonnesPerAcre,
-        });
-        setPlanByMode((prev) => ({ ...prev, [restoredMode]: restored }));
-      }
-      if (ws.warning) {
-        setDataNotice(ws.warning);
-      }
-    });
+    loadWorkspace()
+      .then((ws) => {
+        if (!active) return;
+        setFarms(ws.farms);
+        setBalers(ws.balers);
+        setBuyer(ws.buyer);
+        setDepot(ws.depot);
+        setToday(ws.today);
+        setTonnesPerAcre(ws.tonnesPerAcre);
+        if (ws.approvedMode) {
+          setMode(ws.approvedMode);
+          setApproved(true);
+        }
+        if (ws.jobs.length > 0) {
+          const restoredMode = ws.approvedMode ?? 'our-plan';
+          const restored = hydratePlanFromJobs({
+            mode: restoredMode,
+            jobs: ws.jobs,
+            farms: ws.farms,
+            buyer: ws.buyer,
+            depot: ws.depot,
+            tonnesPerAcre: ws.tonnesPerAcre,
+          });
+          setPlanByMode((prev) => ({ ...prev, [restoredMode]: restored }));
+        }
+        if (ws.warning) {
+          setDataNotice(ws.warning);
+          setDataNoticeIsError(true);
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoadingWorkspace(false);
+      });
     return () => {
       active = false;
     };
@@ -371,8 +380,15 @@ export function App() {
     setTonnesPerAcre(fresh.tonnesPerAcre);
     setPlanByMode({ 'our-plan': null, 'booking-order': null });
     setOverrideWarnings({});
+    setConfirmedLoadWeights({});
     setApproved(false);
-    void resetSampleDataInSupabase();
+    void resetSampleDataInSupabase().then((res) => {
+      if (!res.ok && res.error && import.meta.env.VITE_SUPABASE_URL) {
+        setDataNotice(`Could not reset Supabase data: ${res.error}`);
+      } else if (res.ok) {
+        setDataNotice('Sample data restored.');
+      }
+    });
   };
 
   if (screen === 'landing') {
@@ -417,7 +433,13 @@ export function App() {
           mode={mode}
           plan={currentPlan}
           approved={approved}
+          isLoading={isLoadingWorkspace}
           dataNotice={dataNotice}
+          dataNoticeIsError={dataNoticeIsError}
+          onDismissNotice={() => {
+            setDataNotice(null);
+            setDataNoticeIsError(false);
+          }}
           overrideWarningsByFarm={overrideWarnings}
           onChangeMode={handleChangeMode}
           onRunPlan={() => handleRunPlan(mode)}

@@ -159,6 +159,7 @@ export function FarmerBookingView({
             <span className="text-sm font-bold text-on-surface">Farmer name</span>
             <input
               type="text"
+              aria-invalid={!name.trim() && errors.length > 0}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Balwinder Singh"
