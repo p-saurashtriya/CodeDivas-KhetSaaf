@@ -7,6 +7,7 @@ import {
   Play,
   RotateCcw,
   Wrench,
+  X,
 } from 'lucide-react';
 import { useState } from 'react';
 import { AnimatedCounter } from '../components/AnimatedCounter';
@@ -65,6 +66,7 @@ export function OfficerDashboardView({
   const t = COPY[lang].officer;
   const [listRef] = useAutoAnimate<HTMLDivElement>({ duration: 320 });
   const [confirmingReset, setConfirmingReset] = useState(false);
+  const [showDemoHint, setShowDemoHint] = useState(true);
 
   const workingBalers = balers.filter((b) => b.working);
   const allBalersBroken = balers.length > 0 && workingBalers.length === 0;
@@ -177,6 +179,38 @@ export function OfficerDashboardView({
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           <span>All balers are broken. Every pending farm is marked Missed until a baler works again.</span>
         </div>
+      )}
+
+      {showDemoHint && (
+        <section
+          aria-label="Demo steps"
+          data-testid="demo-hint"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-primary/25 bg-lime/35 px-4 py-3 text-sm text-on-surface"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-bold text-primary">
+              {lang === 'hi' ? 'डेमो:' : 'Try:'}
+            </span>
+            <span className="rounded-full bg-surface-card px-2.5 py-1 font-bold text-primary">
+              1. {t.runPlan}
+            </span>
+            <span className="rounded-full bg-surface-card px-2.5 py-1 font-bold text-primary">
+              2. {t.breakBaler}
+            </span>
+            <span className="rounded-full bg-surface-card px-2.5 py-1 font-bold text-primary">
+              3. {COPY[lang].replan.applyPlan}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowDemoHint(false)}
+            aria-label={lang === 'hi' ? 'संकेत बंद करें' : 'Dismiss demo hint'}
+            className="btn-press inline-flex min-h-[48px] items-center gap-1 rounded-control border border-outline-variant bg-surface-card px-3 text-sm font-bold text-on-surface hover:bg-surface-low"
+          >
+            <X className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{lang === 'hi' ? 'बंद करें' : 'Dismiss'}</span>
+          </button>
+        </section>
       )}
 
       {/* Big metrics (calculated, never hardcoded) */}

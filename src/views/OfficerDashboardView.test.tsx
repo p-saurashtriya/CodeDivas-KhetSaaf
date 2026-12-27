@@ -9,6 +9,9 @@ describe('Milestone 3 — Officer dashboard', () => {
 
     expect(screen.getByRole('heading', { name: 'Officer dashboard' })).toBeInTheDocument();
     expect(screen.getByTestId('sample-data-badge')).toBeInTheDocument();
+    expect(screen.getByTestId('demo-hint')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss demo hint' }));
+    expect(screen.queryByTestId('demo-hint')).not.toBeInTheDocument();
     expect(screen.getByText(/Plan has not been run yet/i)).toBeInTheDocument();
 
     // Run Our plan
