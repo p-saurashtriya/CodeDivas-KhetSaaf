@@ -1,10 +1,12 @@
 import { AlertTriangle, CheckCircle2, Play, Tractor } from 'lucide-react';
 import { useState } from 'react';
 import { StatusBadge } from '../components/StatusBadge';
+import { COPY, type Lang } from '../i18n/translations';
 import { formatShortDate } from '../planner/scheduler';
 import type { Baler, Farm, Job } from '../planner/types';
 
 interface OperatorJobsViewProps {
+  lang?: Lang;
   balers: Baler[];
   farms: Farm[];
   jobs: Job[];
@@ -16,6 +18,7 @@ interface OperatorJobsViewProps {
 }
 
 export function OperatorJobsView({
+  lang = 'en',
   balers,
   farms,
   jobs,
@@ -25,6 +28,7 @@ export function OperatorJobsView({
   onCompleteJob,
   onRunPlan,
 }: OperatorJobsViewProps) {
+  const t = COPY[lang].operator;
   const [selectedBalerId, setSelectedBalerId] = useState(balers[0]?.id ?? 'A');
   const [scope, setScope] = useState<'today' | 'all'>('today');
 
@@ -44,7 +48,7 @@ export function OperatorJobsView({
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 pt-5 pb-12">
       <div>
-        <h1 className="font-headline text-3xl font-bold text-primary">Operator jobs</h1>
+        <h1 className="font-headline text-3xl font-bold text-primary">{t.title}</h1>
         <p className="text-sm text-on-surface-variant">
           Today: {formatShortDate(today)} · Tap Start, then Done as each field is baled
         </p>
@@ -52,7 +56,7 @@ export function OperatorJobsView({
 
       {/* Baler selector */}
       <section aria-label="Baler selector" className="flex flex-col gap-2">
-        <span className="text-sm font-bold text-on-surface">Select baler</span>
+        <span className="text-sm font-bold text-on-surface">{t.selectBaler}</span>
         <div className="grid grid-cols-2 gap-2.5">
           {balers.map((baler) => {
             const active = baler.id === selectedBalerId;
@@ -191,7 +195,7 @@ export function OperatorJobsView({
                         className="btn-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-primary px-4 py-2 text-base font-bold text-on-primary disabled:cursor-not-allowed disabled:bg-surface-high disabled:text-on-surface-variant"
                       >
                         <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>Start</span>
+                        <span>{t.start}</span>
                       </button>
                       <button
                         type="button"
@@ -200,7 +204,7 @@ export function OperatorJobsView({
                         className="btn-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-lime px-4 py-2 text-base font-bold text-on-lime disabled:cursor-not-allowed disabled:bg-surface-high disabled:text-on-surface-variant"
                       >
                         <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>Done</span>
+                        <span>{t.done}</span>
                       </button>
                     </div>
                   </article>

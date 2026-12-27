@@ -1,6 +1,7 @@
 import { AlertCircle, ArrowLeft, CalendarPlus, CheckCircle2 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { StatusBadge } from '../components/StatusBadge';
+import { COPY, type Lang } from '../i18n/translations';
 import { SAMPLE_RATES } from '../planner/sampleData';
 import { calculateMoney, formatShortDate } from '../planner/scheduler';
 import type { Buyer, Farm, Job } from '../planner/types';
@@ -16,6 +17,7 @@ export interface NewBookingInput {
 }
 
 interface FarmerBookingViewProps {
+  lang?: Lang;
   today: string;
   tonnesPerAcre: number;
   buyer: Buyer;
@@ -36,6 +38,7 @@ function formatINR(amount: number): string {
 }
 
 export function FarmerBookingView({
+  lang = 'en',
   today,
   tonnesPerAcre,
   buyer,
@@ -43,6 +46,7 @@ export function FarmerBookingView({
   onBookFarm,
   onBackToOfficer,
 }: FarmerBookingViewProps) {
+  const t = COPY[lang].farmer;
   const [name, setName] = useState('Balwinder Singh');
   const [village, setVillage] = useState('Kishanpura');
   const [acresText, setAcresText] = useState('7');
@@ -119,7 +123,7 @@ export function FarmerBookingView({
         )}
         <div>
           <h1 className="font-headline text-3xl font-bold text-primary">
-            {openedByOfficer ? 'Book for farmer' : 'Farmer booking'}
+            {openedByOfficer ? t.titleOfficer : t.titleFarmer}
           </h1>
           <p className="text-sm text-on-surface-variant">
             {openedByOfficer
@@ -134,7 +138,7 @@ export function FarmerBookingView({
         className="flex flex-col gap-4 rounded-card border border-outline-variant bg-surface-card p-4 sm:p-6"
       >
         <div>
-          <h2 className="font-headline text-2xl font-bold text-on-surface">Field details</h2>
+          <h2 className="font-headline text-2xl font-bold text-on-surface">{t.fieldDetails}</h2>
           <p className="text-sm text-on-surface-variant">
             Straw rate: {tonnesPerAcre} t per acre (editable sample value).
           </p>
@@ -156,7 +160,7 @@ export function FarmerBookingView({
           )}
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-bold text-on-surface">Farmer name</span>
+            <span className="text-sm font-bold text-on-surface">{t.farmerName}</span>
             <input
               type="text"
               aria-invalid={!name.trim() && errors.length > 0}
@@ -169,7 +173,7 @@ export function FarmerBookingView({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-bold text-on-surface">Village</span>
+              <span className="text-sm font-bold text-on-surface">{t.village}</span>
               <input
                 type="text"
                 value={village}
@@ -180,7 +184,7 @@ export function FarmerBookingView({
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-bold text-on-surface">Acres</span>
+              <span className="text-sm font-bold text-on-surface">{t.acres}</span>
               <input
                 type="number"
                 step="0.5"
@@ -195,7 +199,7 @@ export function FarmerBookingView({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-bold text-on-surface">Harvest date</span>
+              <span className="text-sm font-bold text-on-surface">{t.harvestDate}</span>
               <input
                 type="date"
                 value={harvestDate}
@@ -205,7 +209,7 @@ export function FarmerBookingView({
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-bold text-on-surface">Sowing deadline</span>
+              <span className="text-sm font-bold text-on-surface">{t.deadline}</span>
               <input
                 type="date"
                 value={deadline}
@@ -220,7 +224,7 @@ export function FarmerBookingView({
             className="btn-press inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-control bg-primary px-6 py-3 text-base font-bold text-on-primary hover:bg-primary/90"
           >
             <CalendarPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span>Book pickup</span>
+            <span>{t.bookPickup}</span>
           </button>
         </form>
       </section>

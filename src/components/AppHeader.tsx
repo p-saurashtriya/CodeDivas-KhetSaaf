@@ -1,31 +1,37 @@
-import { Tractor } from 'lucide-react';
+import { Languages, Tractor } from 'lucide-react';
+import { COPY, type Lang } from '../i18n/translations';
 import { SampleDataBadge } from './SampleDataBadge';
 
 export type AppRole = 'officer' | 'farmer' | 'operator' | 'buyer';
 
-const ROLES: { id: AppRole; label: string }[] = [
-  { id: 'officer', label: 'Officer' },
-  { id: 'farmer', label: 'Farmer' },
-  { id: 'operator', label: 'Operator' },
-  { id: 'buyer', label: 'Buyer' },
-];
+const ROLE_IDS: AppRole[] = ['officer', 'farmer', 'operator', 'buyer'];
 
 interface AppHeaderProps {
   role: AppRole;
   subtitle: string;
+  lang: Lang;
+  onToggleLang: () => void;
   onSelectRole: (role: AppRole) => void;
   onGoHome: () => void;
 }
 
-export function AppHeader({ role, subtitle, onSelectRole, onGoHome }: AppHeaderProps) {
+export function AppHeader({
+  role,
+  subtitle,
+  lang,
+  onToggleLang,
+  onSelectRole,
+  onGoHome,
+}: AppHeaderProps) {
+  const t = COPY[lang];
   return (
     <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 pt-3 pb-3">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={onGoHome}
-            className="btn-press flex min-h-[48px] items-center gap-2.5 rounded-control text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="btn-press flex min-h-[48px] min-w-0 items-center gap-2.5 rounded-control text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             aria-label="KhetSaaf home"
           >
             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary text-on-primary">
@@ -40,28 +46,40 @@ export function AppHeader({ role, subtitle, onSelectRole, onGoHome }: AppHeaderP
               </span>
             </span>
           </button>
-          <SampleDataBadge />
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onToggleLang}
+              aria-label={lang === 'en' ? 'Switch to Hindi' : 'Switch to English'}
+              data-testid="lang-toggle"
+              className="btn-press inline-flex min-h-[48px] items-center gap-1 rounded-control border border-outline-variant bg-surface-card px-2.5 text-sm font-bold text-primary hover:bg-surface-low"
+            >
+              <Languages className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{lang === 'en' ? 'हिन्दी' : 'EN'}</span>
+            </button>
+            <SampleDataBadge lang={lang} />
+          </div>
         </div>
 
         <nav
           aria-label="Role switcher"
           className="grid grid-cols-4 gap-1 rounded-control border border-outline-variant bg-surface-container p-1"
         >
-          {ROLES.map((item) => {
-            const active = role === item.id;
+          {ROLE_IDS.map((id) => {
+            const active = role === id;
             return (
               <button
-                key={item.id}
+                key={id}
                 type="button"
                 aria-pressed={active}
-                onClick={() => onSelectRole(item.id)}
+                onClick={() => onSelectRole(id)}
                 className={`btn-press flex min-h-[48px] items-center justify-center rounded-lg px-2 text-sm font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   active
                     ? 'bg-primary text-on-primary'
                     : 'bg-transparent text-on-surface-variant hover:bg-surface-low hover:text-on-surface'
                 }`}
               >
-                {item.label}
+                {t.roles[id]}
               </button>
             );
           })}

@@ -58,4 +58,18 @@ describe('Landing page & Role switcher', () => {
       screen.getByRole('heading', { level: 1, name: /Clear every field before sowing day/i }),
     ).toBeInTheDocument();
   });
+
+  it('toggles Hindi labels on landing and main app screens', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Hindi' }));
+    expect(screen.getByTestId('landing-sample-badge')).toHaveTextContent('नमूना डेटा');
+    expect(screen.getAllByRole('button', { name: 'प्लानर खोलें' }).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'प्लानर खोलें' })[0]);
+    expect(screen.getByRole('heading', { name: 'अधिकारी डैशबोर्ड' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'योजना चलाएं' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('lang-toggle'));
+    expect(screen.getByRole('heading', { name: 'Officer dashboard' })).toBeInTheDocument();
+  });
 });

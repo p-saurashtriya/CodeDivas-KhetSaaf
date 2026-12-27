@@ -10,10 +10,12 @@ import {
 } from 'lucide-react';
 import { AnimatedCounter } from '../components/AnimatedCounter';
 import { StatusBadge } from '../components/StatusBadge';
+import { COPY, type Lang } from '../i18n/translations';
 import { formatShortDate } from '../planner/scheduler';
 import type { Baler, ReplanResult } from '../planner/types';
 
 interface ReplanViewProps {
+  lang?: Lang;
   balers: Baler[];
   selectedBrokenIds: string[];
   brokenOnDate: string;
@@ -24,6 +26,7 @@ interface ReplanViewProps {
 }
 
 export function ReplanView({
+  lang = 'en',
   balers,
   selectedBrokenIds,
   brokenOnDate,
@@ -32,6 +35,7 @@ export function ReplanView({
   onApplyPlan,
   onBack,
 }: ReplanViewProps) {
+  const t = COPY[lang].replan;
   const brokenNames = balers
     .filter((b) => selectedBrokenIds.includes(b.id))
     .map((b) => b.name);
@@ -50,7 +54,7 @@ export function ReplanView({
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
         <div className="min-w-0">
-          <h1 className="font-headline text-3xl font-bold text-primary">Break a baler &amp; replan</h1>
+          <h1 className="font-headline text-3xl font-bold text-primary">{t.title}</h1>
           <p className="text-sm text-on-surface-variant">
             Keep completed jobs and replan remaining farms on working balers ({formatShortDate(brokenOnDate)})
           </p>
@@ -62,7 +66,7 @@ export function ReplanView({
         aria-label="Select broken baler"
         className="flex flex-col gap-3 rounded-card border border-outline-variant bg-surface-card p-4"
       >
-        <h2 className="font-headline text-xl font-bold text-on-surface">Which baler broke?</h2>
+        <h2 className="font-headline text-xl font-bold text-on-surface">{t.whichBroke}</h2>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {balers.map((baler) => {
             const isBroken = selectedBrokenIds.includes(baler.id);
@@ -120,19 +124,19 @@ export function ReplanView({
 
             <div className="grid grid-cols-3 gap-3 border-t border-current/20 pt-3">
               <div>
-                <span className="block text-sm font-bold">Moved</span>
+                <span className="block text-sm font-bold">{t.moved}</span>
                 <span data-testid="replan-moved" className="font-headline text-3xl font-bold">
                   <AnimatedCounter value={replan.movedCount} />
                 </span>
               </div>
               <div>
-                <span className="block text-sm font-bold">Unchanged</span>
+                <span className="block text-sm font-bold">{t.unchanged}</span>
                 <span data-testid="replan-unchanged" className="font-headline text-3xl font-bold">
                   <AnimatedCounter value={replan.unchangedCount} />
                 </span>
               </div>
               <div>
-                <span className="block text-sm font-bold">Missed</span>
+                <span className="block text-sm font-bold">{t.missed}</span>
                 <span data-testid="replan-missed" className="font-headline text-3xl font-bold">
                   <AnimatedCounter value={replan.missedCount} />
                 </span>
@@ -143,7 +147,7 @@ export function ReplanView({
           {/* Every farm with old and new day */}
           <section aria-label="Farm schedule changes" className="flex flex-col gap-3">
             <h2 className="font-headline text-2xl font-bold text-on-surface">
-              Every farm (old day → new day)
+              {t.beforeAfter}
             </h2>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {replan.changes.map((item) => {
@@ -222,7 +226,7 @@ export function ReplanView({
               className="btn-press inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-control bg-primary px-6 py-3 text-base font-bold text-on-primary hover:bg-primary/90"
             >
               <Check className="h-5 w-5" aria-hidden="true" />
-              <span>Apply new plan</span>
+              <span>{t.applyPlan}</span>
             </button>
           </footer>
         </>

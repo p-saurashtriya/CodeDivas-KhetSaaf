@@ -2,6 +2,7 @@ import {
   CalendarPlus,
   CheckCircle2,
   Database,
+  Languages,
   LayoutDashboard,
   Route,
   Tractor,
@@ -9,36 +10,27 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useMemo } from 'react';
+import { COPY, type Lang } from '../i18n/translations';
 import { cloneSampleData } from '../planner/sampleData';
 import { runPlan } from '../planner/scheduler';
 
 interface LandingViewProps {
+  lang?: Lang;
+  onToggleLang?: () => void;
   onOpenPlanner: () => void;
   onBookPickup: () => void;
 }
 
-const STEPS = [
-  {
-    number: '01',
-    icon: CalendarPlus,
-    title: 'Book',
-    line: 'Share field size, harvest date and wheat sowing deadline.',
-  },
-  {
-    number: '02',
-    icon: Route,
-    title: 'Plan',
-    line: 'Earliest sowing deadlines go first across working balers, trucks and buyer space.',
-  },
-  {
-    number: '03',
-    icon: Truck,
-    title: 'Collect',
-    line: 'Bales move in 10 t truck loads to the buyer, or to the village depot if full.',
-  },
-];
+const STEP_ICONS = [CalendarPlus, Route, Truck] as const;
 
-export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
+export function LandingView({
+  lang = 'en',
+  onToggleLang,
+  onOpenPlanner,
+  onBookPickup,
+}: LandingViewProps) {
+  const t = COPY[lang];
+  const tl = t.landing;
   const sampleComparison = useMemo(() => {
     const data = cloneSampleData();
     const bookingPlan = runPlan({ ...data, mode: 'booking-order' });
@@ -74,13 +66,26 @@ export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
             <Tractor className="h-5 w-5 text-lime" aria-hidden="true" />
             <span className="font-headline text-xl font-bold tracking-tight">KhetSaaf</span>
           </div>
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1.5 text-sm font-bold text-primary whitespace-nowrap"
-            data-testid="landing-sample-badge"
-          >
-            <Database className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Sample data</span>
-          </span>
+          <div className="flex items-center gap-2">
+            {onToggleLang && (
+              <button
+                type="button"
+                onClick={onToggleLang}
+                aria-label={lang === 'en' ? 'Switch to Hindi' : 'Switch to English'}
+                className="btn-press inline-flex min-h-[44px] items-center gap-1 rounded-full border border-on-primary/40 bg-primary/80 px-3 text-sm font-bold text-on-primary hover:bg-primary"
+              >
+                <Languages className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{lang === 'en' ? 'हिन्दी' : 'EN'}</span>
+              </button>
+            )}
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3 py-1.5 text-sm font-bold text-primary whitespace-nowrap"
+              data-testid="landing-sample-badge"
+            >
+              <Database className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{t.sampleData}</span>
+            </span>
+          </div>
         </header>
 
         {/* Hero copy, actions, and calculated comparison card */}
@@ -92,11 +97,11 @@ export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
 
             <div className="animate-fade-up flex flex-col gap-3">
               <h1 className="font-headline text-[38px] font-bold leading-[1.06] tracking-tight text-on-primary sm:text-5xl lg:text-[60px]">
-                Clear every field{' '}
-                <span className="text-lime">before sowing day</span>
+                {tl.headlineStart}{' '}
+                <span className="text-lime">{tl.headlineAccent}</span>
               </h1>
               <p className="max-w-lg text-base leading-relaxed text-on-primary/95 sm:text-lg">
-                One plan for balers, trucks and buyers, so straw gets collected instead of burnt.
+                {tl.tagline}
               </p>
             </div>
 
@@ -107,7 +112,7 @@ export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
                 className="btn-press inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-control bg-lime px-6 py-3 text-base font-bold text-on-lime hover:bg-lime/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
               >
                 <LayoutDashboard className="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span>Open planner</span>
+                <span>{tl.openPlanner}</span>
               </button>
               <button
                 type="button"
@@ -115,7 +120,7 @@ export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
                 className="btn-press inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-control border border-on-primary/90 bg-primary/60 px-6 py-3 text-base font-bold text-on-primary hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-lime"
               >
                 <CalendarPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span>Book pickup</span>
+                <span>{tl.bookPickup}</span>
               </button>
             </div>
 
@@ -126,14 +131,14 @@ export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
               className="animate-fade-up card-lift mt-1 w-full max-w-md rounded-card border border-lime/35 bg-primary/90 p-4 text-on-primary"
             >
               <div className="mb-3 flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-on-primary/90">Missed farms</span>
+                <span className="text-sm font-bold text-on-primary/90">{tl.missedFarms}</span>
                 <span className="rounded-full bg-on-primary/15 px-2.5 py-0.5 text-sm font-bold text-lime">
-                  Sample data
+                  {t.sampleData}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="flex flex-col gap-1 rounded-control bg-on-primary/10 px-3 py-2.5">
-                  <span className="text-sm text-on-primary/85">Booking order</span>
+                  <span className="text-sm text-on-primary/85">{tl.bookingOrder}</span>
                   <span
                     data-testid="landing-booking-missed"
                     className="inline-flex items-center gap-1.5 font-headline text-2xl font-bold tabular-nums text-error-container"
@@ -143,7 +148,7 @@ export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
                   </span>
                 </div>
                 <div className="flex flex-col gap-1 rounded-control bg-lime px-3 py-2.5 text-primary">
-                  <span className="text-sm font-bold">Our plan</span>
+                  <span className="text-sm font-bold">{tl.ourPlan}</span>
                   <span
                     data-testid="landing-our-missed"
                     className="inline-flex items-center gap-1.5 font-headline text-2xl font-bold tabular-nums text-primary"
@@ -161,32 +166,35 @@ export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
       {/* Problem context line */}
       <section className="mx-auto w-full max-w-6xl px-4 pt-12 pb-6 sm:px-6 md:px-10 md:pt-16">
         <p className="max-w-3xl font-headline text-2xl font-bold leading-snug text-primary sm:text-3xl">
-          After paddy is harvested, farmers often have 10–25 days to clear straw and sow wheat.
+          {tl.contextLine}
         </p>
       </section>
 
       {/* Three numbered steps */}
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-14 sm:px-6 md:px-10 md:pb-20">
         <section aria-label="How it works" className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
-          {STEPS.map(({ number, icon: Icon, title, line }) => (
-            <article
-              key={title}
-              className="card-lift flex flex-col gap-4 rounded-card border border-outline-variant bg-surface-card p-6"
-            >
-              <div className="flex items-center justify-between">
-                <span className="inline-flex h-12 w-12 items-center justify-center rounded-control bg-lime text-primary">
-                  <Icon className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <span className="font-headline text-2xl font-bold tabular-nums text-on-surface-variant">
-                  {number}
-                </span>
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <h2 className="font-headline text-2xl font-bold text-primary">{title}</h2>
-                <p className="text-base leading-relaxed text-on-surface-variant">{line}</p>
-              </div>
-            </article>
-          ))}
+          {tl.steps.map(({ number, title, line }, idx) => {
+            const Icon = STEP_ICONS[idx];
+            return (
+              <article
+                key={number}
+                className="card-lift flex flex-col gap-4 rounded-card border border-outline-variant bg-surface-card p-6"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-control bg-lime text-primary">
+                    <Icon className="h-6 w-6" aria-hidden="true" />
+                  </span>
+                  <span className="font-headline text-2xl font-bold tabular-nums text-on-surface-variant">
+                    {number}
+                  </span>
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <h2 className="font-headline text-2xl font-bold text-primary">{title}</h2>
+                  <p className="text-base leading-relaxed text-on-surface-variant">{line}</p>
+                </div>
+              </article>
+            );
+          })}
         </section>
       </main>
 
@@ -194,7 +202,7 @@ export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
       <section aria-label="Open the planner" className="bg-primary text-on-primary">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-5 px-4 py-12 sm:px-6 md:flex-row md:items-center md:px-10 md:py-14">
           <h2 className="max-w-xl font-headline text-3xl font-bold leading-tight sm:text-4xl">
-            Clear every field <span className="text-lime">before sowing day</span>
+            {tl.headlineStart} <span className="text-lime">{tl.headlineAccent}</span>
           </h2>
           <button
             type="button"
@@ -202,7 +210,7 @@ export function LandingView({ onOpenPlanner, onBookPickup }: LandingViewProps) {
             className="btn-press inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-control bg-lime px-7 py-3 text-base font-bold text-on-lime hover:bg-lime/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-on-primary sm:w-auto"
           >
             <LayoutDashboard className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span>Open planner</span>
+            <span>{tl.openPlanner}</span>
           </button>
         </div>
       </section>

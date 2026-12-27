@@ -1,11 +1,13 @@
 import { AlertTriangle, CheckCircle2, Play, Scale, Truck, Warehouse } from 'lucide-react';
 import { useState } from 'react';
 import { AnimatedCounter } from '../components/AnimatedCounter';
+import { COPY, type Lang } from '../i18n/translations';
 import { SAMPLE_RATES } from '../planner/sampleData';
 import { calculateMoney, formatShortDate } from '../planner/scheduler';
 import type { Buyer, Depot, Farm, PlanSummary } from '../planner/types';
 
 interface BuyerReceivingViewProps {
+  lang?: Lang;
   buyer: Buyer;
   depot: Depot;
   farms: Farm[];
@@ -24,6 +26,7 @@ function formatINR(amount: number): string {
 }
 
 export function BuyerReceivingView({
+  lang = 'en',
   buyer,
   depot,
   farms,
@@ -35,6 +38,7 @@ export function BuyerReceivingView({
   onConfirmLoadWeight,
   onRunPlan,
 }: BuyerReceivingViewProps) {
+  const t = COPY[lang].buyer;
   const [capacityInput, setCapacityInput] = useState(String(buyer.dailyCapacityT));
   const [priceInput, setPriceInput] = useState(String(buyer.pricePerT));
   const [draftWeights, setDraftWeights] = useState<Record<string, string>>({});
@@ -92,7 +96,7 @@ export function BuyerReceivingView({
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 pt-5 pb-12">
       <div>
         <h1 className="font-headline text-3xl font-bold text-primary">
-          Buyer receiving, truck loads &amp; depot
+          {t.title}
         </h1>
         <p className="text-sm text-on-surface-variant">
           Set daily capacity and price per tonne. Loads above daily capacity go to the village depot.
@@ -106,7 +110,7 @@ export function BuyerReceivingView({
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end">
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-bold text-on-surface">Daily capacity (t/day)</span>
+            <span className="text-sm font-bold text-on-surface">{t.dailyCapacity}</span>
             <input
               type="number"
               min="0"
@@ -119,7 +123,7 @@ export function BuyerReceivingView({
           </label>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-bold text-on-surface">Price per tonne (₹)</span>
+            <span className="text-sm font-bold text-on-surface">{t.pricePerT}</span>
             <input
               type="number"
               min="0"
@@ -136,7 +140,7 @@ export function BuyerReceivingView({
             onClick={handleApplySettings}
             className="btn-press inline-flex min-h-[48px] w-full items-center justify-center rounded-control bg-primary px-5 text-base font-bold text-on-primary hover:bg-primary/90"
           >
-            Update buyer terms
+            {t.updateTerms}
           </button>
         </div>
 
@@ -188,7 +192,7 @@ export function BuyerReceivingView({
             >
               <span className="inline-flex items-center gap-1.5 text-sm font-bold">
                 <Warehouse className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Village depot overflow</span>
+                <span>{t.depotOverflow}</span>
               </span>
               <span data-testid="depot-tonnes" className="font-headline text-3xl font-bold">
                 <AnimatedCounter value={totalDepotT} suffix=" t" />
@@ -228,7 +232,7 @@ export function BuyerReceivingView({
           <section aria-label="Incoming truck loads to buyer" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-headline text-2xl font-bold text-on-surface">
-                Incoming buyer loads ({buyerLoads.length})
+                {t.incomingLoads} ({buyerLoads.length})
               </h2>
               <span className="rounded-full border border-outline-variant bg-surface-card px-2.5 py-1 text-sm font-bold text-on-surface">
                 Demo only
@@ -308,7 +312,7 @@ export function BuyerReceivingView({
                           className="btn-press inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-control bg-primary px-4 text-sm font-bold text-on-primary hover:bg-primary/90"
                         >
                           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                          <span>Confirm weight</span>
+                          <span>{t.confirmWeight}</span>
                         </button>
                       </div>
 

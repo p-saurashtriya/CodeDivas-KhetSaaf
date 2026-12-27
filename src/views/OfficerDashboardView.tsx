@@ -11,10 +11,12 @@ import {
 import { useState } from 'react';
 import { AnimatedCounter } from '../components/AnimatedCounter';
 import { FarmCard } from '../components/FarmCard';
+import { COPY, type Lang } from '../i18n/translations';
 import { formatShortDate } from '../planner/scheduler';
 import type { Baler, Farm, PlanMode, PlanSummary } from '../planner/types';
 
 interface OfficerDashboardViewProps {
+  lang?: Lang;
   farms: Farm[];
   balers: Baler[];
   today: string;
@@ -38,6 +40,7 @@ interface OfficerDashboardViewProps {
 }
 
 export function OfficerDashboardView({
+  lang = 'en',
   farms,
   balers,
   today,
@@ -59,6 +62,7 @@ export function OfficerDashboardView({
   onOverrideFarm,
   onResetSampleData,
 }: OfficerDashboardViewProps) {
+  const t = COPY[lang].officer;
   const [listRef] = useAutoAnimate<HTMLDivElement>({ duration: 320 });
   const [confirmingReset, setConfirmingReset] = useState(false);
 
@@ -83,7 +87,7 @@ export function OfficerDashboardView({
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-5 px-4 pt-5 pb-28">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="font-headline text-3xl font-bold text-primary">Officer dashboard</h1>
+          <h1 className="font-headline text-3xl font-bold text-primary">{t.title}</h1>
           <p className="text-sm text-on-surface-variant">
             Today: {formatShortDate(today)} · {workingBalers.length} of {balers.length} balers working (
             {balers.map((b) => `${b.name}${b.working ? '' : ' broken'}`).join(', ')})
@@ -93,13 +97,13 @@ export function OfficerDashboardView({
           {approved && (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary bg-lime px-3 py-1 text-sm font-bold text-primary">
               <Check className="h-4 w-4" aria-hidden="true" />
-              <span>Plan approved</span>
+              <span>{t.planApproved}</span>
             </span>
           )}
           {confirmingReset ? (
             <div className="flex flex-wrap items-center gap-2 rounded-control border border-error bg-error-container px-3 py-1.5">
               <span className="text-sm font-bold text-on-error-container">
-                Restore PRD sample data?
+                {t.confirmResetPrompt}
               </span>
               <button
                 type="button"
@@ -109,14 +113,14 @@ export function OfficerDashboardView({
                 }}
                 className="btn-press inline-flex min-h-[48px] items-center rounded-control bg-error px-3 text-sm font-bold text-on-primary"
               >
-                Confirm reset
+                {t.confirmReset}
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmingReset(false)}
                 className="btn-press inline-flex min-h-[48px] items-center rounded-control border border-outline-variant bg-surface-card px-3 text-sm font-bold text-on-surface"
               >
-                Cancel
+                {t.cancel}
               </button>
             </div>
           ) : (
@@ -126,7 +130,7 @@ export function OfficerDashboardView({
               className="btn-press inline-flex min-h-[48px] items-center gap-1.5 rounded-control border border-outline-variant bg-surface-card px-3 text-sm font-bold text-on-surface hover:bg-surface-low"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>Reset sample data</span>
+              <span>{t.resetSample}</span>
             </button>
           )}
         </div>
@@ -178,7 +182,7 @@ export function OfficerDashboardView({
       {/* Big metrics (calculated, never hardcoded) */}
       <section aria-label="Plan metrics" className="grid grid-cols-3 gap-2 sm:gap-4">
         <div className="flex flex-col justify-between gap-1 rounded-card border border-outline-variant bg-surface-card p-3 sm:p-5">
-          <span className="text-sm font-bold leading-snug text-on-surface-variant">Missed farms</span>
+          <span className="text-sm font-bold leading-snug text-on-surface-variant">{t.missedFarms}</span>
           <span
             data-testid="metric-missed"
             className={`font-headline text-2xl font-bold sm:text-4xl ${
@@ -190,7 +194,7 @@ export function OfficerDashboardView({
         </div>
 
         <div className="flex flex-col justify-between gap-1 rounded-card border border-outline-variant bg-surface-card p-3 sm:p-5">
-          <span className="text-sm font-bold leading-snug text-on-surface-variant">To collect (t)</span>
+          <span className="text-sm font-bold leading-snug text-on-surface-variant">{t.toCollect}</span>
           <span
             data-testid="metric-tonnes"
             className="font-headline text-2xl font-bold text-primary sm:text-4xl"
@@ -200,7 +204,7 @@ export function OfficerDashboardView({
         </div>
 
         <div className="flex flex-col justify-between gap-1 rounded-card border border-outline-variant bg-surface-card p-3 sm:p-5">
-          <span className="text-sm font-bold leading-snug text-on-surface-variant">Truck km</span>
+          <span className="text-sm font-bold leading-snug text-on-surface-variant">{t.truckKm}</span>
           <span
             data-testid="metric-km"
             className="font-headline text-2xl font-bold text-primary sm:text-4xl"
@@ -228,7 +232,7 @@ export function OfficerDashboardView({
                 : 'bg-transparent text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            Booking order
+            {t.bookingOrder}
           </button>
           <button
             type="button"
@@ -241,7 +245,7 @@ export function OfficerDashboardView({
                 : 'bg-transparent text-on-surface-variant hover:text-on-surface'
             }`}
           >
-            Our plan
+            {t.ourPlan}
           </button>
         </div>
 
@@ -252,7 +256,7 @@ export function OfficerDashboardView({
             className="btn-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-primary bg-surface-card px-4 text-sm font-bold text-primary hover:bg-lime/40"
           >
             <GitCompare className="h-4 w-4" aria-hidden="true" />
-            <span>Compare both plans</span>
+            <span>{t.compareBoth}</span>
           </button>
         )}
       </section>
@@ -265,7 +269,7 @@ export function OfficerDashboardView({
           className="btn-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-primary px-4 py-2 text-sm font-bold text-on-primary hover:bg-primary/90"
         >
           <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Run plan</span>
+          <span>{t.runPlan}</span>
         </button>
 
         <button
@@ -275,7 +279,7 @@ export function OfficerDashboardView({
           className="btn-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-lime px-4 py-2 text-sm font-bold text-on-lime disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Approve</span>
+          <span>{t.approve}</span>
         </button>
 
         <button
@@ -284,7 +288,7 @@ export function OfficerDashboardView({
           className="btn-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-error bg-error-container px-4 py-2 text-sm font-bold text-on-error-container"
         >
           <Wrench className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Break a baler</span>
+          <span>{t.breakBaler}</span>
         </button>
 
         <button
@@ -293,7 +297,7 @@ export function OfficerDashboardView({
           className="btn-press inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control border border-outline-variant bg-surface-card px-4 py-2 text-sm font-bold text-on-surface hover:bg-surface-low"
         >
           <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Book for farmer</span>
+          <span>{t.bookForFarmer}</span>
         </button>
       </section>
 
@@ -328,13 +332,13 @@ export function OfficerDashboardView({
               role="status"
               className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-warning/50 bg-warning-container p-4 text-sm font-bold text-on-warning-container"
             >
-              <span>Plan has not been run yet. Tap &ldquo;Run plan&rdquo; to assign balers and dates.</span>
+              <span>{t.planNotRun}</span>
             </div>
           )}
 
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-headline text-2xl font-bold text-on-surface">
-              {mode === 'our-plan' ? 'Our plan' : 'Booking order'} ({orderedFarms.length})
+              {mode === 'our-plan' ? t.ourPlan : t.bookingOrder} ({orderedFarms.length})
             </h2>
             <span className="text-sm text-on-surface-variant">
               {mode === 'our-plan' ? 'Sorted by sowing deadline' : 'First-come booking order'}

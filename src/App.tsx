@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AppHeader, type AppRole } from './components/AppHeader';
+import { COPY, type Lang } from './i18n/translations';
 import { cloneSampleData } from './planner/sampleData';
 import {
   applyManualOverride,
@@ -25,16 +26,10 @@ import { ReplanView } from './views/ReplanView';
 
 type Screen = 'landing' | AppRole | 'replan' | 'compare';
 
-const ROLE_SUBTITLES: Record<AppRole, string> = {
-  officer: 'Nodal officer planner',
-  farmer: 'Book straw pickup',
-  operator: 'Operator jobs',
-  buyer: 'Buyer receiving',
-};
-
 export function App() {
   const seed = cloneSampleData();
   const [screen, setScreen] = useState<Screen>('landing');
+  const [lang, setLang] = useState<Lang>('en');
   const [farms, setFarms] = useState<Farm[]>(seed.farms);
   const [balers, setBalers] = useState<Baler[]>(seed.balers);
   const [buyer, setBuyer] = useState<Buyer>(seed.buyer);
@@ -394,6 +389,8 @@ export function App() {
   if (screen === 'landing') {
     return (
       <LandingView
+        lang={lang}
+        onToggleLang={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
         onOpenPlanner={() => setScreen('officer')}
         onBookPickup={() => setScreen('farmer')}
       />
@@ -403,16 +400,20 @@ export function App() {
   const activeHeaderRole: AppRole =
     screen === 'replan' || screen === 'compare' ? 'officer' : screen;
 
+  const t = COPY[lang];
+
   return (
     <div className="flex min-h-screen flex-col bg-surface text-on-surface">
       <AppHeader
         role={activeHeaderRole}
+        lang={lang}
+        onToggleLang={() => setLang((prev) => (prev === 'en' ? 'hi' : 'en'))}
         subtitle={
           screen === 'replan'
-            ? 'Replan result'
+            ? t.subtitles.replan
             : screen === 'compare'
-              ? 'Plan comparison'
-              : ROLE_SUBTITLES[activeHeaderRole]
+              ? t.subtitles.compare
+              : t.subtitles[activeHeaderRole]
         }
         onSelectRole={(role) => {
           setOfficerBookingMode(false);
@@ -426,6 +427,7 @@ export function App() {
 
       {screen === 'officer' && (
         <OfficerDashboardView
+          lang={lang}
           farms={farms}
           balers={balers}
           today={today}
@@ -469,6 +471,7 @@ export function App() {
       )}
       {screen === 'replan' && (
         <ReplanView
+          lang={lang}
           balers={balers}
           selectedBrokenIds={selectedBrokenIds}
           brokenOnDate={today}
@@ -480,6 +483,7 @@ export function App() {
       )}
       {screen === 'farmer' && (
         <FarmerBookingView
+          lang={lang}
           today={today}
           tonnesPerAcre={tonnesPerAcre}
           buyer={buyer}
@@ -493,6 +497,7 @@ export function App() {
       )}
       {screen === 'operator' && (
         <OperatorJobsView
+          lang={lang}
           balers={balers}
           farms={farms}
           jobs={planByMode['our-plan']?.jobs ?? []}
@@ -505,6 +510,7 @@ export function App() {
       )}
       {screen === 'buyer' && (
         <BuyerReceivingView
+          lang={lang}
           buyer={buyer}
           depot={depot}
           farms={farms}
