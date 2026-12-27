@@ -2,6 +2,8 @@
 
 **HLT-WM-10 · Sustainability · Team Divas · HyperLearningTech Winter Hackathon '26**
 
+**Live app:** https://khetsaaf.vercel.app
+
 After paddy is harvested, farmers often have 10–25 days to clear straw and sow wheat. KhetSaaf provides one shared plan for balers, 10 t trucks, and buyer space—prioritising farms with the earliest sowing deadline, showing clear reasons when a field cannot be served, and replanning when a baler breaks.
 
 ---
