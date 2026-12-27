@@ -13,6 +13,7 @@ import { ComparisonView } from './views/ComparisonView';
 import { FarmerBookingView, type NewBookingInput } from './views/FarmerBookingView';
 import { LandingView } from './views/LandingView';
 import { OfficerDashboardView } from './views/OfficerDashboardView';
+import { OperatorJobsView } from './views/OperatorJobsView';
 import { PlaceholderRoleView } from './views/PlaceholderRoleView';
 import { ReplanView } from './views/ReplanView';
 
@@ -281,6 +282,23 @@ export function App() {
     return { farm: newFarm, job: assignedJob };
   };
 
+  const handleUpdateJobStatus = (farmId: string, nextStatus: 'Baling' | 'Baled') => {
+    const activePlan = planByMode['our-plan'];
+    if (!activePlan) return;
+    const nextJobs = activePlan.jobs.map((j) =>
+      j.farmId === farmId ? { ...j, status: nextStatus } : j,
+    );
+    const updatedOur = { ...activePlan, jobs: nextJobs };
+    setPlanByMode((prev) => ({ ...prev, 'our-plan': updatedOur }));
+    setFarms((prev) => prev.map((f) => (f.id === farmId ? { ...f, status: nextStatus } : f)));
+    void savePlanToSupabase({
+      mode: 'our-plan',
+      jobs: nextJobs,
+      balers,
+      approved,
+    });
+  };
+
   const handleResetSample = () => {
     const fresh = cloneSampleData();
     setFarms(fresh.farms);
@@ -390,11 +408,15 @@ export function App() {
         />
       )}
       {screen === 'operator' && (
-        <PlaceholderRoleView
-          title="Operator jobs"
-          milestone="Coming in Milestone 7"
-          description="Select your baler and update today's jobs from Scheduled to Baling to Baled."
-          onReturnToOfficer={() => setScreen('officer')}
+        <OperatorJobsView
+          balers={balers}
+          farms={farms}
+          jobs={planByMode['our-plan']?.jobs ?? []}
+          today={today}
+          planHasRun={Boolean(planByMode['our-plan'])}
+          onStartJob={(farmId) => handleUpdateJobStatus(farmId, 'Baling')}
+          onCompleteJob={(farmId) => handleUpdateJobStatus(farmId, 'Baled')}
+          onRunPlan={() => handleRunPlan('our-plan')}
         />
       )}
       {screen === 'buyer' && (
